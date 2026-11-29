@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.4 容量修正版</span>
-<span class="sync-pill">v3.0.4 容量修正版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.5 同步改善版</span>
+<span class="sync-pill">v3.0.5 同步改善版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.4 容量修正版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.5 同步改善版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -1486,8 +1486,9 @@ let tempForceBindCards = [];
 function loadLocalState(){return buildDefaultState();}
 function saveLocalState(){}
 let cloudWriteQueue=Promise.resolve(),cloudWritePendingCount=0,cloudRevision=null;
+let submitting=false, adminOpening=false, pendingOrderKey=null;
 let sessionToken='',sessionRole='',sessionPhone='',sessionPin='',ready=false;
-async function api(body){const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'操作失敗');return d;}
+async function api(body){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),35000);try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'操作失敗');return d;}finally{clearTimeout(timer);}}
 async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;}
 
 function updateCloudBadge(text) {
@@ -1545,15 +1546,17 @@ function applyCloudSnapshot(data, showToast = false) {
 
   if (Number.isFinite(Number(data.revision))) cloudRevision = Number(data.revision);
   saveLocalState();
-  renderAll();
+  if(sessionRole!=='admin'||document.getElementById("adminView").classList.contains("hidden")) renderAll();
+  else if(!document.getElementById("adminView").contains(document.activeElement)) renderAll();
+  if(sessionRole==='buyer' && document.getElementById("lookupModal").classList.contains("open")) renderLookupResults(sessionPhone,sessionPin);
   updateCloudBadge("☁️ 雲端已同步 · R" + (cloudRevision === null ? "—" : cloudRevision));
   if (showToast) alert("☁️ 已成功讀取 Google 雲端最新資料！");
   return true;
 }
 
 async function fetchCloudSnapshot(){return api(sessionToken?{action:'snapshot',token:sessionToken}:{action:'publicSnapshot'});}
-async function postToCloud(body){const role=sessionRole,token=sessionToken;let b=JSON.parse(JSON.stringify(body));if(!token){alert('請先登入');return false;}if(role==='buyer'&&b.action==='updateOrder'){b={action:b.status==='cancelled'?'cancelOrder':'adjustAddon',poolId:b.poolId,orderId:b.order.id,addon:b.order.addon};}b.token=token;cloudWritePendingCount++;const task=cloudWriteQueue.then(()=>api(b));cloudWriteQueue=task.catch(()=>{});try{await task;return true;}catch(e){alert('雲端操作失敗：'+e.message);return false;}finally{cloudWritePendingCount--;if(!cloudWritePendingCount)await syncFromCloud();}}
-async function syncFromCloud(showToast=false){if(cloudSyncInFlight||cloudWritePendingCount)return;cloudSyncInFlight=true;const token=sessionToken;try{const d=await fetchCloudSnapshot();if(token!==sessionToken)return;if(!d.config){ready=false;updateCloudBadge('尚未建立雲端盤別');return;}ready=true;applyCloudSnapshot(d,showToast);}catch(e){updateCloudBadge('雲端讀取失敗：'+e.message);}finally{cloudSyncInFlight=false;}}
+async function postToCloud(body){const role=sessionRole,token=sessionToken;let b=JSON.parse(JSON.stringify(body));if(!token){alert('請先登入');return false;}if(role==='buyer'&&b.action==='updateOrder'){b={action:b.status==='cancelled'?'cancelOrder':'adjustAddon',poolId:b.poolId,orderId:b.order.id,addon:b.order.addon};}b.token=token;cloudWritePendingCount++;const task=cloudWriteQueue.then(()=>api(b));cloudWriteQueue=task.catch(()=>{});try{await task;return true;}catch(e){alert('雲端操作失敗：'+e.message);return false;}finally{cloudWritePendingCount--;if(!cloudWritePendingCount){try{const d=await fetchCloudSnapshot();if(token===sessionToken)applyCloudSnapshot(d);}catch(e){updateCloudBadge("雲端更新待確認："+e.message);}}}}
+async function syncFromCloud(showToast=false){if(cloudSyncInFlight||cloudWritePendingCount||adminOpening||submitting)return;cloudSyncInFlight=true;const token=sessionToken;try{const d=await fetchCloudSnapshot();if(token!==sessionToken)return;if(!d.config){ready=false;updateCloudBadge('尚未建立雲端盤別');return;}ready=true;if(showToast||cloudRevision===null||Number(d.revision)!==cloudRevision)applyCloudSnapshot(d,showToast);else updateCloudBadge("☁️ 雲端已同步 · R"+cloudRevision);}catch(e){updateCloudBadge('雲端讀取失敗：'+e.message);}finally{cloudSyncInFlight=false;}}
 
 function getActivePool() {
   let pool = appState.pools.find(p => p.id === appState.activePoolId);
@@ -1938,7 +1941,7 @@ function switchMainView(view) {
   else renderBuyerAll();
 }
 
-async function openAdminGate(){const password=prompt('請輸入老闆密碼');if(password===null)return;try{await authenticate('adminLogin','','',password);const d=await fetchCloudSnapshot();if(!d.config){if(!confirm('雲端尚無盤別，建立預設盤？'))return;const p=buildDefaultState();await api({action:'saveConfig',token:sessionToken,payload:{baseSeries:p.baseSeries,pools:p.pools,activePoolId:p.activePoolId,vipList:p.vipList,bossContact:p.bossContact}});}await syncFromCloud();switchMainView('admin');}catch(e){alert(e.message);}}
+async function openAdminGate(){if(adminOpening)return;const password=prompt('請輸入老闆密碼');if(password===null)return;adminOpening=true;updateCloudBadge('正在登入後台…');try{await authenticate('adminLogin','','',password);let d=await fetchCloudSnapshot();if(!d.config){if(!confirm('雲端尚無盤別，建立預設盤？'))return;const p=buildDefaultState();await api({action:'saveConfig',token:sessionToken,payload:{baseSeries:p.baseSeries,pools:p.pools,activePoolId:p.activePoolId,vipList:p.vipList,bossContact:p.bossContact}});d=await fetchCloudSnapshot();}ready=true;applyCloudSnapshot(d);switchMainView('admin');}catch(e){alert('登入失敗：'+e.message);updateCloudBadge('登入失敗');}finally{adminOpening=false;}}
 
 function toggleFullRules() {
   document.getElementById("fullRulesDetail").classList.toggle("hidden");
@@ -2338,6 +2341,7 @@ function recalcCheckoutValidation() {
 }
 
 async function submitOrder() {
+ if(submitting)return;
  if(!ready)return alert("請等待雲端盤別載入");
   const pool = getActivePool();
   if (isPoolClosedForBuying(pool)) {
@@ -2403,7 +2407,7 @@ async function submitOrder() {
     bossNote: ""
   };
 
-  try{await authenticate('register',phone,pin);delete order.pin;await api({action:'addOrder',token:sessionToken,poolId:pool.id,order});cartQuantities={};closeModal('checkoutModal');await syncFromCloud();alert('喊單已送出');}catch(e){alert('喊單失敗：'+e.message);}
+  const btn=document.getElementById('btnConfirmSubmitOrder');const label=btn.textContent;submitting=true;btn.disabled=true;btn.textContent='送出中，請勿重複點擊…';const signature=JSON.stringify([phone,pool.id,order.items,order.addon]);if(!pendingOrderKey||pendingOrderKey.signature!==signature)pendingOrderKey={signature,id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()};try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('register',phone,pin);delete order.pin;await api({action:'addOrder',token:sessionToken,poolId:pool.id,order,requestId:pendingOrderKey.id});pendingOrderKey=null;cartQuantities={};closeModal('checkoutModal');cloudRevision=null;const d=await fetchCloudSnapshot();applyCloudSnapshot(d);alert('喊單已送出');}catch(e){alert('喊單或同步未完成：'+e.message+'，請先查單確認。');}finally{submitting=false;btn.disabled=false;btn.textContent=label;}
 
 }
 
@@ -2432,7 +2436,12 @@ async function executeOrderLookup() {
   }
 
   try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('buyerLogin',phone,pin);const d=await fetchCloudSnapshot();applyCloudSnapshot(d);}catch(e){area.textContent=e.message;return;}
+  renderLookupResults(phone,pin);
+}
+function renderLookupResults(phone,pin){
+  const area=document.getElementById("lookupResultsArea");
   const pool = getActivePool();
+  if(!pool)return;
   renderBuyerReceipts(phone,pin);
   const activeOrders = (appState.ordersByPool[pool.id] || []).filter(o => o.phone === phone && sessionPhone === phone && sessionPin === pin);
   const cancelledOrders = (appState.cancelledByPool[pool.id] || []).filter(o => o.phone === phone && sessionPhone === phone && sessionPin === pin);
@@ -2485,7 +2494,7 @@ async function executeOrderLookup() {
   if (cancelledOrders.length) {
     html += `<h4 style="color:#be123c; margin:12px 0 6px 0;">已撤銷訂單</h4>`;
     cancelledOrders.forEach(ord => {
-      html += `<div style="background:#fff1f2; padding:10px; border-radius:12px; font-size:0.82rem; margin-bottom:6px;">單號 ${ord.id}（${ord.timestamp}）已取消</div>`;
+      html += `<div style="background:#fff1f2; padding:10px; border-radius:12px; font-size:0.82rem; margin-bottom:6px;">單號 ${ord.id}（${escapeHtml(ord.timestamp||"")}）${ord.cancelledBy==='buyer'?'已自行取消':'已被老闆取消'}</div>`;
     });
   }
 
@@ -3427,14 +3436,14 @@ function editClosedAddon(id){const p=getActivePool();const o=(appState.ordersByP
 
 // 啟動初始化
 
-renderAll();
-syncFromCloud(false);
+updateCloudBadge("☁️ 正在載入雲端資料…");
+ syncFromCloud(false);
 // 每 7 秒重新讀取雲端設定：老闆調整卡片價格/資料後，已開啟的買家頁面也會更新。
 setInterval(() => {
   if(sessionRole==='admin')checkAutoFail80AllPools();
   renderPoolSelectorAndBanner();
   syncFromCloud(false);
-}, 7000);
+}, 5000);
 
 // 買家切回頁面時立即檢查雲端，減少等待下一次定時同步的時間。
 document.addEventListener("visibilitychange", () => {
