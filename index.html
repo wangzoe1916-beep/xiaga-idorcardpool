@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.15-batch-delete" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.17 雙人協作版</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.18 雙人協作版</title>
 <style>
   :root {
     --pink-50: #fff5f9;
@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.17 雙人協作版</span>
-<span class="sync-pill">v3.0.17 雙人協作版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.18 雙人協作版</span>
+<span class="sync-pill">v3.0.18 雙人協作版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.17 雙人協作版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.18 雙人協作版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -2764,7 +2764,7 @@ function updateDeleteButton(){const b=document.getElementById("saveDeleteBatch")
 async function drainDeletes(){
  if(poolCardDeleteBusy||!deleteBatch.length)return;
  poolCardDeleteBusy=true;updateDeleteButton();const token=sessionToken;
- try{if(!rawBaseline16)throw Error('請先讀取雲端資料');const ops=deleteBatch.map(({poolId,cardId})=>{const pool=(rawBaseline16.pools||[]).find(p=>String(p.id)===String(poolId));const card=pool&&(pool.cards||[]).find(c=>String(c.id)===String(cardId));return {path:['pools',{id:String(poolId)},'cards',{id:String(cardId)}],oldExists:!!card,old:card||null,newExists:false,value:null};});const ack=await api({action:'patchConfig',token,ops});if(token!==sessionToken)throw Error('登入狀態已變更');cloudRevision=Math.max(cloudRevision??0,Number(ack.revision)||0);const d=await fetchCloudSnapshot();if(!applyCloudSnapshot(d))throw Error("尚未取得最新雲端資料");deleteBatch=[];renderAll();updateCloudBadge('☁️ 刪卡已確認儲存');}
+ try{const targets=deleteBatch.map(({poolId,cardId})=>({poolId:String(poolId),cardId:String(cardId)}));const ack=await api({action:'deletePoolCardsBatch',token,targets});if(token!==sessionToken)throw Error('登入狀態已變更');cloudRevision=Math.max(cloudRevision??0,Number(ack.revision)||0);const d=await fetchCloudSnapshot();if(!applyCloudSnapshot(d))throw Error("尚未取得最新雲端資料");deleteBatch=[];renderAll();updateCloudBadge('☁️ 刪卡已確認儲存');}
  catch(e){updateCloudBadge('⚠️ 同步未確認');alert('刪卡同步未確認：'+e.message+'。若有衝突，請重新整理讀取最新資料後再操作。');}
  finally{poolCardDeleteBusy=false;updateDeleteButton();}
 }
