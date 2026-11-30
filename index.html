@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.15-batch-delete" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.23 排單修正版</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.24 得標明細版</title>
 <style>
   :root {
     --pink-50: #fff5f9;
@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.23 排單修正版</span>
-<span class="sync-pill">v3.0.23 排單修正版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.24 得標明細版</span>
+<span class="sync-pill">v3.0.24 得標明細版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -589,7 +589,7 @@
 <div>👗 <strong>整組優先規則：</strong>同套裝編號（例如 <code>S1-01</code>）若有人「整套收齊」，系統自動排在單張拆收買家之前！</div>
 <div>🌙 <strong>綁物規則：</strong>括號內 <span class="bind-blue">藍字</span> 為需綁張數。可選<strong>「綁卡組別」自選綁卡</strong>，或加購<strong>「盲包 / 抽抽樂」</strong>（1包/1抽 = 抵 1 張綁卡，免選綁物！）。</div>
 <div>⭐️ <strong>熱貴卡規則：</strong>左上角有 ⭐️ 的卡，<strong>必須</strong>帶盲包 / 抽抽樂或多帶綁卡。</div>
-<div>📦 <strong>成團與結算：</strong>結單後系統會自動重新檢測綁卡需求（若得標後所需綁數減少，會優先取消多餘加購並保留得標綁卡）；整盤確定達成買賣狀態後由後台統一發送得標結算通知。</div>
+<div>📦 <strong>成團與結算：</strong>結單後系統會自動重新檢測綁卡需求（若得標後所需綁數減少，會優先取消多餘加購並保留得標綁卡）；整盤確定達成買賣狀態後由後台正式結算，買家可自行查單。</div>
 <div id="customPoolRules" style="white-space:pre-wrap;color:#7e22ce"></div><div class="hidden" id="fullRulesDetail" style="margin-top:8px; padding-top:8px; border-top:1px dashed #f9a8d4;">
           • 想拆要等別人一起拆，否則以一組收為優先。<br/>
           • 不看卡況，皆默認廠損，有嚴重損會主動告知。<br/>
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.23 排單修正版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.24 得標明細版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -769,6 +769,7 @@
 </div>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+<button class="btn btn-success btn-sm" onclick="awardOverview24()">🏆 整盤得標總覽</button>
 <button class="btn btn-purple btn-sm" onclick="filterOrdersView('all')">全部有效訂單</button>
 <button class="btn btn-soft btn-sm" onclick="filterOrdersView('unpaid')">💰 未付訂金</button>
 <button class="btn btn-soft btn-sm" onclick="filterOrdersView('paid')">✅ 已付訂金</button>
@@ -783,7 +784,7 @@
 <th>時間 / 單號</th>
 <th>買家資訊 (含PIN碼)</th>
 <th>購買明細 / 綁卡重檢 / 加購 / 搶綁</th>
-<th>喊單試算 / 得標結算 / 訂金50%</th>
+<th>喊單試算 / 得標結算 / 訂金</th>
 <th>狀態標記 (含自動發訊)</th>
 <th>管理操作</th>
 </tr>
@@ -2368,13 +2369,14 @@ function renderLookupResults(phone,pin){
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.84rem;">喊單試算：<strong>$${trialAmt}</strong></div>
-            <div style="font-size:0.95rem; color:var(--pink-500); font-weight:900;">得標結算：$${settledAmt}</div>
+            <div style="font-size:0.95rem; color:var(--pink-500); font-weight:900;">${Array.isArray(ord.wonItems)?(ord.isSettled?"正式得標金額":"暫定得標金額"):"喊單估算"}：$${settledAmt}</div>
           </div>
         </div>
 
         <div style="margin-top:8px;">${ord.paidDeposit?"✅ 已付訂金":"尚未付訂金"} ｜ ${ord.paidBalance?"✅ 已付尾款":"尚未付尾款"} ｜ ${ord.shipped?"🚚 已寄出":"尚未寄出"}</div>
         <div style="margin-top:8px;">
-          <strong style="font-size:0.84rem;">卡片明細（點擊右側「🗑️ 刪除」可直接移除不要的卡並更新明細傳給後台）：</strong>
+          ${awardDetails24(ord,pool)}
+          <strong style="font-size:0.84rem;">原始喊單（點擊右側「🗑️ 刪除」可直接移除不要的卡並更新明細傳給後台）：</strong>
           ${(ord.items || []).length ? (ord.items || []).map(it => `
             <div class="item-chip-row">
               <span>${escapeHtml(it.name)} <strong>x${it.qty}</strong> ($${it.qty * it.price})</span>
@@ -2800,6 +2802,15 @@ function receiptText(pool,orders){const t=receiptTotals(orders);return ['🌷 �
 function showPoolReceipt(pool,orders,admin){const d=document.createElement('dialog');d.style.cssText='max-width:90vw;width:440px;border:1px solid #d8b4fe;border-radius:16px;padding:20px;color:#452070';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;font:inherit';pre.textContent=receiptText(pool,orders);d.append(pre);const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn btn-soft';b.textContent=label;b.onclick=fn;d.append(b)};btn('列印',()=>{const w=window.open('','_blank');if(!w){alert('請允許彈出視窗');return}const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=pre.textContent;w.document.body.append(p);w.print()});if(admin)btn('複製收據',()=>navigator.clipboard.writeText(pre.textContent).then(()=>alert('已複製')).catch(()=>alert('請手動複製')));btn('關閉',()=>d.close());d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function renderReceiptPanel(){const sel=document.getElementById('receiptPoolSelect');sel.replaceChildren(new Option('全部盤別（總覽）','all'),...appState.pools.map(p=>new Option(p.name,p.id)));sel.value=receiptOverview?'all':getActivePool().id;const pools=receiptOverview?appState.pools:[getActivePool()];const area=document.getElementById('receiptGroups');area.replaceChildren();let count=0,total=0,paid=0;for(const p of pools){const groups=receiptGroupsFor(p);for(const orders of groups){const t=receiptTotals(orders);count+=orders.length;total+=t.total;paid+=t.paid;const b=document.createElement('button');b.className='btn btn-soft btn-sm';b.textContent=p.name+'｜'+(orders[0].alias||'買家')+'｜$'+t.total+'｜收據';b.onclick=()=>showPoolReceipt(p,orders,true);area.append(b)}}document.getElementById('receiptSummary').textContent=`有效訂單 ${count} 筆｜金額 $${total}｜已標記訂金估算 $${paid}｜剩餘估算 $${total-paid}`;}
 function renderBuyerReceipts(phone,pin){const area=document.getElementById('buyerPoolReceipts');area.replaceChildren();for(const p of appState.pools){const orders=(appState.ordersByPool[p.id]||[]).filter(o=>o.phone===phone&&sessionPhone===phone&&sessionPin===pin);if(!orders.length)continue;const b=document.createElement('button');b.className='btn btn-soft';b.textContent=p.name+'｜查看收據';b.onclick=()=>showPoolReceipt(p,orders,false);area.append(b)}}
+function awardDetails24(o,pool){
+ if(!Array.isArray(o.wonItems))return '<div style="color:#777">尚未核對得標</div>';
+ const won=o.wonItems, counts=new Map(); for(const w of won)counts.set(String(w.cardId),(counts.get(String(w.cardId))||0)+Number(w.qty||0));
+ const lost=[]; for(const i of o.items||[]){const k=String(i.cardId),q=Number(i.qty||0),n=Math.min(q,counts.get(k)||0);counts.set(k,(counts.get(k)||0)-n);if(q>n)lost.push({...i,qty:q-n});}
+ const rows=(a)=>a.map(i=>`<div>${escapeHtml(i.name)} ×${Number(i.qty)} <strong>$${Number(i.qty)*Number(i.price||0)}</strong></div>`).join('')||'無';
+ return `<div style="margin:8px 0;padding:10px;border:1px solid #d8b4fe;border-radius:10px;background:#fff"><strong>${o.isSettled?'正式結算':'暫定得標（尚未正式結算）'}｜${won.reduce((n,i)=>n+Number(i.qty||0),0)} 張</strong><div style="color:#166534;background:#f0fdf4;padding:8px;margin-top:6px"><strong>✓ 得標卡片</strong>${rows(won)}</div><div style="color:#be123c;background:#fff1f2;padding:8px;margin-top:6px"><strong>✕ 未得標（不計費）</strong><div style="text-decoration:line-through">${rows(lost)}</div></div><div style="padding-top:6px">需綁 ${Number(o.wonBindRequired||0)} 張</div></div>`;
+}
+function awardOverview24(){const p=getActivePool(),os=(appState.ordersByPool[p.id]||[]).filter(o=>!o.cancelledAt);const d=document.createElement('dialog');d.style.cssText='width:650px;max-width:90vw;max-height:80vh;overflow:auto;padding:18px;border:1px solid #d8b4fe;border-radius:12px';d.innerHTML=`<h3>${escapeHtml(p.name)}｜整盤得標總覽</h3><p>依已儲存的結檢結果顯示；未核對的訂單不列入。</p>`+(p.cards||[]).map(c=>{const winners=os.flatMap(o=>(o.wonItems||[]).filter(w=>String(w.cardId)===String(c.id)).map(w=>`${escapeHtml(o.alias||'買家')} ×${Number(w.qty)}（${o.isSettled?'正式':'暫定'}）`));return `<div style="padding:8px;border-bottom:1px solid #ddd"><strong>${escapeHtml(c.name)}</strong><div>${winners.join('、')||'尚無已核對得標者'}</div></div>`}).join('')+'<button class="btn btn-soft" autofocus>關閉</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();}
+
 function renderAdminOrders() {
   renderReceiptPanel();
   const overviewTab=document.getElementById('adminTab-orders');
@@ -2834,11 +2845,7 @@ function renderAdminOrders() {
        </div>`
     ).join("");
 
-    const wonHtml = Array.isArray(o.wonItems)
-      ? `<div style="margin-top:4px; padding-top:4px; border-top:1px dashed var(--purple-200); color:#0f766e; font-size:0.78rem;">
-           <strong>🏆 結檢得標：</strong>${o.wonItems.length ? o.wonItems.map(w => `${escapeHtml(w.name)} x${w.qty}`).join("、") : "無"}（需綁 ${o.wonBindRequired || 0} 張）
-         </div>`
-      : "";
+    const wonHtml = currentOrderFilter === "cancelled" ? "" : awardDetails24(o,pool);
 
     return `
       <tr>
@@ -2854,8 +2861,8 @@ function renderAdminOrders() {
           <div style="font-size:0.78rem;">📱 ${escapeHtml(o.phone)} ｜ 🔐 PIN: <strong>${escapeHtml(o.pin || "待客人再次驗證")}</strong></div>
         </td>
         <td>
-          ${itemsHtml || `<span style="color:var(--text-muted);">無卡片</span>`}
           ${wonHtml}
+          <details ${Array.isArray(o.wonItems)?"":"open"}><summary>原始喊單／取消卡片</summary>${itemsHtml || "無卡片"}</details>
           <div style="margin-top:4px; font-size:0.78rem; color:var(--pink-500); font-weight:700;">
             🎁 加購${addon.type}：稀有/簽卡 x${addon.rareQty || 0}、一般/普通 x${addon.normalQty || 0}
           </div>
@@ -2863,9 +2870,9 @@ function renderAdminOrders() {
         </td>
         <td>
           <div style="font-size:0.8rem; color:var(--text-muted);">喊單試算：<strong>$${trialAmt}</strong></div>
-          <div style="font-size:0.95rem; font-weight:900; color:var(--purple-700);">得標結算：$${settledAmt}</div>
-          <div style="font-size:0.75rem; color:#be123c;">50%訂金：$${dep50}</div>
-          ${o.isSettled ? `<span class="badge badge-set" style="margin-top:3px;">✅ 已發結算通知</span>` : ""}
+          <div style="font-size:1.2rem; font-weight:900; color:#166534;">${Array.isArray(o.wonItems)?(o.isSettled?"正式得標金額":"暫定得標金額"):"喊單估算"}：$${settledAmt}</div>
+          <div style="font-size:0.75rem; color:#be123c;">${poolRules(pool).deposit}%訂金：$${dep50}<br>剩餘應付：$${o.paidBalance?0:o.paidDeposit?settledAmt-dep50:settledAmt}</div>
+          ${o.isSettled ? `<span class="badge badge-set" style="margin-top:3px;">✅ 已正式結算</span>` : ""}
         </td>
         <td>
           ${currentOrderFilter === "cancelled" ? `
