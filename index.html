@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.15-batch-delete" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.25 得標明細版</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.26 得標明細版</title>
 <style>
   :root {
     --pink-50: #fff5f9;
@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.25 得標明細版</span>
-<span class="sync-pill">v3.0.25 得標明細版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.26 得標明細版</span>
+<span class="sync-pill">v3.0.26 得標明細版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.25 得標明細版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.26 得標明細版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -1823,11 +1823,12 @@ function getOrderSettledAmount(order) {
 }
 
 function appendSystemChatToBuyer(){}
+function poolSoldOut26(pool,orders){return (pool.cards||[]).length>0&&(pool.cards||[]).every(c=>orders.reduce((n,o)=>n+(o.wonItems||[]).concat(o.extraCards25||[]).reduce((m,i)=>m+(String(i.cardId)===String(c.id)?Number(i.qty)||0:0),0),0)>=Number(c.stock??1));}
 async function settleAllWinningOrdersAndNotify(){
  const pool=getActivePool();if(!pool||pool.settled)return;const orders=appState.ordersByPool[pool.id]||[];if(!orders.length||!pool.locked||pool.failed)return alert('請先鎖定有效盤別');
  if(!confirm('確定重新核對並正式結算本盤？'))return;
  let changed=false;for(const o of orders){const before=JSON.stringify([o.wonItems,o.wonBindRequired,o.settledTotal]);recalculateBuyerOrderAfterClose(pool,o);if(before!==JSON.stringify([o.wonItems,o.wonBindRequired,o.settledTotal])){o.addonConfirmed=false;changed=true;}}
- if(changed||orders.some(o=>!o.addonConfirmed||o.wonBindCovered<o.wonBindRequired)){const results=await Promise.all(orders.map(o=>postToCloud({action:'updateOrder',poolId:pool.id,order:o,status:'active'})));return alert(results.every(Boolean)?'已重新核對得標，請買家確認綁物後再正式結算。':'同步失敗，請重新查核。');}
+ if(changed||orders.some(o=>!o.addonConfirmed||(!poolSoldOut26(pool,orders)&&o.wonBindCovered<o.wonBindRequired))){const results=await Promise.all(orders.map(o=>postToCloud({action:'updateOrder',poolId:pool.id,order:o,status:'active'})));return alert(results.every(Boolean)?'已重新核對得標，請買家確認綁物後再正式結算。':'同步失敗，請重新查核。');}
  const ok=await postToCloud({action:'settlePool23',poolId:pool.id,orders});if(ok)alert('已完成正式結算');
 }
 async function toggleOrderFlag(orderId,flagName){const pool=getActivePool();const ord=(appState.ordersByPool[pool.id]||[]).find(o=>o.id===orderId);if(!ord)return;await postToCloud({action:'updateOrder',poolId:pool.id,status:'active',order:{...ord,[flagName]:!ord[flagName]}});}
@@ -3376,7 +3377,7 @@ async function editClosedAddon(id,poolId){
  let data;try{data=await api({action:'remaining25',token:sessionToken,poolId,orderId:id});}catch(e){return alert(e.message);}
  const a=o.addon||{},d=document.createElement('dialog');d.style.cssText='width:680px;max-width:94vw;max-height:85vh;overflow:auto;padding:16px;border-radius:14px';d.innerHTML='<h3>最後改單｜剩餘卡片加購</h3><p>已得標主卡不可修改，剩餘卡片先買先得。</p><label>類型 <select id="a29type"><option>盲包</option><option>抽抽樂</option></select></label><p>稀有／簽卡 $250 <input id="a29rare" type="number" min="0" max="999"></p><p>普通 $100 <input id="a29normal" type="number" min="0" max="999"></p><div id="extra25" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px"></div><p id="a29sum"></p><button id="a29save">確認修改訂單</button> <button id="a29close">關閉</button>';document.body.append(d);const q=x=>d.querySelector('#a29'+x);q('type').value=a.type||'盲包';q('rare').value=a.rareQty||0;q('normal').value=a.normalQty||0;const entries=[];
  for(const c of data.cards){const old=(o.extraCards25||[]).find(i=>String(i.cardId)===String(c.id)),pc=p.cards.find(i=>String(i.id)===String(c.id)),tile=document.createElement('div');tile.style.cssText='border:1px solid #ddd;border-radius:10px;padding:8px;opacity:'+(c.available?1:.5);if(pc?.image){const img=document.createElement('img');img.src=pc.image;img.style.cssText='width:100%;height:150px;object-fit:contain;cursor:zoom-in';img.onclick=()=>{const zoom=document.createElement('dialog'),im=document.createElement('img');im.src=pc.image;im.style.cssText='max-width:85vw;max-height:75vh';zoom.append(im);zoom.onclick=()=>zoom.close();zoom.onclose=()=>zoom.remove();document.body.append(zoom);zoom.showModal();};tile.append(img);}const label=document.createElement('div');label.textContent=(c.code||'')+' '+c.name+'｜$'+c.price;tile.append(label);const stock=document.createElement('div'),input=document.createElement('input');input.type='number';input.min=0;input.max=c.available;input.value=old?.qty||0;input.style.width='60px';input.disabled=!c.available;const minus=document.createElement('button'),plus=document.createElement('button');minus.textContent='−';plus.textContent='＋';minus.onclick=()=>{input.value=Math.max(0,Number(input.value)-1);valid();};plus.onclick=()=>{input.value=Math.min(c.available,Number(input.value)+1);valid();};input.oninput=()=>valid();tile.append(stock,minus,input,plus);d.querySelector('#extra25').append(tile);entries.push({c,input,stock,minus,plus});}
- const won=o.wonItems||[],base=won.reduce((n,i)=>n+(i.isBind?Number(i.qty):0),0),required=won.reduce((n,i)=>n+Number(i.qty)*Number(i.bindReq||0),0),main=won.reduce((n,i)=>n+Number(i.qty)*Number(i.price),0);function valid(){const r=Number(q('rare').value),n=Number(q('normal').value);let qty=0,price=0,ok=[r,n].every(v=>Number.isInteger(v)&&v>=0&&v<=999);for(const e of entries){const v=Number(e.input.value);ok=ok&&Number.isInteger(v)&&v>=0&&v<=e.c.available;qty+=v;price+=v*e.c.price;e.stock.textContent='剩餘 '+Math.max(0,e.c.available-v)+' 張';e.minus.disabled=v<=0;e.plus.disabled=v>=e.c.available;}const covered=base+qty+(r+n)*poolRules(p).credit;ok=ok&&covered>=required;q('sum').textContent='已抵扣 '+covered+' / '+required+' 張｜剩餘卡加購 $'+price+'｜總金額 $'+(main+price+r*250+n*100);q('save').disabled=!ok;return ok;}
+ const won=o.wonItems||[],base=won.reduce((n,i)=>n+(i.isBind?Number(i.qty):0),0),required=won.reduce((n,i)=>n+Number(i.qty)*Number(i.bindReq||0),0),main=won.reduce((n,i)=>n+Number(i.qty)*Number(i.price),0);function valid(){const r=Number(q('rare').value),n=Number(q('normal').value);let qty=0,price=0,ok=[r,n].every(v=>Number.isInteger(v)&&v>=0&&v<=999);for(const e of entries){const v=Number(e.input.value);ok=ok&&Number.isInteger(v)&&v>=0&&v<=e.c.available;qty+=v;price+=v*e.c.price;e.stock.textContent='剩餘 '+Math.max(0,e.c.available-v)+' 張';e.minus.disabled=v<=0;e.plus.disabled=v>=e.c.available;}const covered=base+qty+(r+n)*poolRules(p).credit;const soldOut=entries.length>0&&entries.every(e=>Number(e.input.value)===e.c.available);ok=ok&&(covered>=required||soldOut);q('sum').textContent=(soldOut&&covered<required?'全盤售完，免補剩餘綁卡｜':'')+'已抵扣 '+covered+' / '+required+' 張｜剩餘卡加購 $'+price+'｜總金額 $'+(main+price+r*250+n*100);q('save').disabled=!ok;return ok;}
  q('rare').oninput=q('normal').oninput=valid;valid();q('save').onclick=async()=>{if(!valid())return;q('save').disabled=true;q('close').disabled=true;const ok=await postToCloud({action:'adjustAddon',poolId,orderId:id,addon:{type:q('type').value,rareQty:Number(q('rare').value),normalQty:Number(q('normal').value)},extraCards25:entries.filter(e=>Number(e.input.value)>0).map(e=>({cardId:e.c.id,qty:Number(e.input.value)}))});if(ok){d.close();executeOrderLookup();}else{q('close').disabled=false;valid();}};q('close').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();}
 
 // 啟動初始化
