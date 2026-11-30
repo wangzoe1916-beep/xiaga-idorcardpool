@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.15-batch-delete" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.21 查單修正版</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.23 排單修正版</title>
 <style>
   :root {
     --pink-50: #fff5f9;
@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.21 查單修正版</span>
-<span class="sync-pill">v3.0.21 查單修正版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.23 排單修正版</span>
+<span class="sync-pill">v3.0.23 排單修正版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.21 查單修正版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.23 排單修正版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -761,11 +761,11 @@
 <div style="padding:12px;background:#f5edff;border-radius:12px;margin-bottom:12px"><strong>📂 訂單盤別：</strong> <select id="receiptPoolSelect" onchange="if(this.value==='all'){receiptOverview=true;renderAdminOrders()}else{receiptOverview=false;changeActivePool(this.value)}"></select><div id="receiptSummary" style="margin-top:8px"></div><div id="receiptGroups" style="margin-top:8px"></div></div>
 <div style="background:#fff5fa; border:1.5px solid var(--pink-200); padding:12px 14px; border-radius:16px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
 <div style="font-size:0.86rem; font-weight:700; color:var(--purple-700);">
-          💡 <strong>喊單試算金額</strong>為買家送單當下試算；確認整盤買賣達成後，點擊右側按鍵可<strong>結算各人得標金額並自動發送訊息</strong>！
+          💡 <strong>喊單試算金額</strong>為買家送單當下試算；確認整盤買賣達成後，點擊右側按鍵可<strong>結算各人得標金額</strong>！
         </div>
 <div style="display:flex; flex-wrap:wrap; gap:8px;">
 <button class="btn btn-purple btn-sm" onclick="runClosePoolBindRecalc(true)">🧮 結單重檢綁卡</button>
-<button class="btn btn-pink btn-sm" onclick="settleAllWinningOrdersAndNotify()">💌 整盤達成：結算各人得標金額並發送訊息</button>
+<button class="btn btn-pink btn-sm" onclick="settleAllWinningOrdersAndNotify()">💌 整盤達成：結算各人得標金額</button>
 </div>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
@@ -1564,7 +1564,7 @@ function isPoolClosedForBuying(pool) {
 
 function computePoolSellStats(pool) {
   const cards = pool.cards || [];
-  const totalStock = cards.reduce((sum, c) => sum + (Number(c.stock) || 1), 0);
+  const totalStock = cards.reduce((sum, c) => sum + (Number(c.stock ?? 1)), 0);
   const orders = appState.ordersByPool[pool.id] || [];
   const claimedSet = new Set();
   orders.forEach(o => {
@@ -1637,14 +1637,15 @@ function getBuyerCompleteSetIds(pool, order) {
   return completeSets;
 }
 
+function rankAmount23(pool,o){const a=o.originalAddon||o.addon||{};return (o.items||[]).reduce((n,i)=>{const c=(pool.cards||[]).find(c=>String(c.id)===String(i.cardId));return n+Number(i.qty||0)*Number(c?.price??i.price??0)},0)+Number(a.rareQty||0)*250+Number(a.normalQty||0)*100;}
 function getRankedEntriesForCard(pool, cardId) {
   const orders = (appState.ordersByPool[pool.id] || []).filter(o => !o.cancelledAt && !(appState.cancelledByPool[pool.id] || []).some(c=>String(c.id)===String(o.id)));
-  const cardObj = (pool.cards || []).find(c => c.id === cardId);
+  const cardObj = (pool.cards || []).find(c => String(c.id) === String(cardId));
   const cardSetId = cardObj ? (cardObj.setId || "").trim() : "";
 
   const entries = [];
   orders.forEach(ord => {
-    const matched = (ord.items || []).filter(it => it.cardId === cardId);
+    const matched = (ord.items || []).filter(it => String(it.cardId) === String(cardId));
     const qty = matched.reduce((s, it) => s + (Number(it.qty) || 0), 0);
     if (qty > 0) {
       const completeSets = getBuyerCompleteSetIds(pool, ord);
@@ -1653,9 +1654,9 @@ function getRankedEntriesForCard(pool, cardId) {
       entries.push({
         order: ord,
         qty,
-        isVip: !!ord.isVip,
+        isVip: sessionRole==='admin' ? isVipBuyer(ord.socialName,ord.phone) || isVipBuyer(ord.nickname,ord.phone) : !!ord.isVip,
         hasFullSetPriority,
-        totalAmount: Number(ord.trialTotal || ord.totalAmount || 0),
+        totalAmount: sessionRole==='admin' ? rankAmount23(pool,ord) : Number(ord.rankAmount ?? ord.trialTotal ?? ord.totalAmount ?? 0),
         totalQty,
         createdAt: Math.min(...matched.map(it=>Number(it.claimedAt || ord.createdAt || 0)))
       });
@@ -1675,14 +1676,14 @@ function recalculateBuyerOrderAfterClose(pool, order) {
   if (!pool || !order) return order;
   const stockRemaining = {};
   (pool.cards || []).forEach(c => {
-    stockRemaining[c.id] = Number(c.stock) || 1;
+    stockRemaining[c.id] = Number(c.stock ?? 1);
   });
 
   // 依每張卡的得標順位分配可「得標」的數量
   const wonQtyByOrderAndCard = {};
   (pool.cards || []).forEach(c => {
     const ranked = getRankedEntriesForCard(pool, c.id);
-    let rem = Number(c.stock) || 1;
+    let rem = Number(c.stock ?? 1);
     ranked.forEach(entry => {
       const take = Math.max(0, Math.min(rem, Number(entry.qty) || 0));
       rem -= take;
@@ -1699,7 +1700,7 @@ function recalculateBuyerOrderAfterClose(pool, order) {
   (order.items || []).forEach(it => {
     const wonQty = Number(myWonMap[it.cardId] || 0);
     const poolCard = (pool.cards || []).find(c => c.id === it.cardId);
-    const unitPrice = Number(it.price || (poolCard ? poolCard.price : 0) || 0);
+    const unitPrice = Number(poolCard?.price ?? it.price ?? 0);
     const bindReqPerCard = Number(poolCard ? poolCard.bindReq : (it.bindReq || 0)) || 0;
     if (wonQty > 0) {
       wonItems.push({
@@ -1748,7 +1749,7 @@ function recalculateBuyerOrderAfterClose(pool, order) {
 
 function runClosePoolBindRecalc(showAlert = false) {
   const pool = getActivePool();
-  if (!pool) return;
+  if (!pool || pool.settled) return alert("已正式結算不可重算");
   const orders = appState.ordersByPool[pool.id] || [];
   orders.forEach(ord => {
     ord.addonConfirmed=false;
@@ -1821,90 +1822,14 @@ function getOrderSettledAmount(order) {
 }
 
 function appendSystemChatToBuyer(){}
-function settleAllWinningOrdersAndNotify() {
-  const pool = getActivePool();
-  if (!pool) return;
-  const orders = appState.ordersByPool[pool.id] || [];
-  if (!orders.length) {
-    alert("本盤目前沒有有效喊單可結算！");
-    return;
-  }
-  if (!confirm(`確定【${pool.name}】整盤皆已達成買賣狀態，要結算各個人的得標金額嗎？`)) return;
-
-  if(!pool.locked || pool.failed || orders.some(o=>!o.addonConfirmed || o.wonBindCovered<o.wonBindRequired)) return alert("請先結盤並等待所有買家確認符合綁物規則的明細。");
-  let notifiedCount = 0;
-  orders.forEach(ord => {
-    recalculateBuyerOrderAfterClose(pool, ord);
-    ord.isSettled = true;
-    const wonListText = (ord.wonItems && ord.wonItems.length)
-      ? ord.wonItems.map(w => `• ${w.name} x${w.qty} ($${w.qty * w.price})`).join("\n")
-      : "• （本單目前無得標卡片，若需綁物/盲包請聯繫老闆）";
-    const addon = ord.addon || { rareQty: 0, normalQty: 0, type: "盲包" };
-    const addonText = (addon.rareQty || addon.normalQty)
-      ? `加購${addon.type}：稀有/簽卡 x${addon.rareQty || 0}、一般/普通 x${addon.normalQty || 0}`
-      : "無加購盲包/抽抽樂";
-    const settledAmt = getOrderSettledAmount(ord);
-    const depositAmt = Math.ceil(settledAmt * poolRules(pool).deposit/100);
-    const notifyMsg =
-      `🎉【得標結算通知】盤別：${pool.name}\n` +
-      `買家代號：${ord.alias}（單號：${ord.id}）\n` +
-      `喊單試算金額：$${getOrderTrialAmount(ord)}\n` +
-      `✅ 正式得標結算金額：$${settledAmt}（${poolRules(pool).deposit}%訂金參考：$${depositAmt}）\n` +
-      `得標明細：\n${wonListText}\n` +
-      `${addonText}\n` +
-      `請依老闆指示完成匯款 / 賣貨便下單，謝謝配合！`;
-
-    appendSystemChatToBuyer(ord, notifyMsg);
-    postToCloud({ action: "updateOrder", poolId: pool.id, status: "active", order: ord });
-    notifiedCount++;
-  });
-
-  pool.dealStatus = "established";
-  pool.failed = false;
-  pool.settled = true;
-  saveLocalState();
-  postToCloud({ action: "saveConfig", payload: {
-    baseSeries: appState.baseSeries,
-    pools: appState.pools,
-    activePoolId: appState.activePoolId,
-    vipList: appState.vipList,
-    bossContact: appState.bossContact
-  }});
-  renderAll();
-  alert(`💌 已完成整盤得標結算，共 ${notifiedCount} 筆。請複製收據透過社群通知。`);
+async function settleAllWinningOrdersAndNotify(){
+ const pool=getActivePool();if(!pool||pool.settled)return;const orders=appState.ordersByPool[pool.id]||[];if(!orders.length||!pool.locked||pool.failed)return alert('請先鎖定有效盤別');
+ if(!confirm('確定重新核對並正式結算本盤？'))return;
+ let changed=false;for(const o of orders){const before=JSON.stringify([o.wonItems,o.wonBindRequired,o.settledTotal]);recalculateBuyerOrderAfterClose(pool,o);if(before!==JSON.stringify([o.wonItems,o.wonBindRequired,o.settledTotal])){o.addonConfirmed=false;changed=true;}}
+ if(changed||orders.some(o=>!o.addonConfirmed||o.wonBindCovered<o.wonBindRequired)){const results=await Promise.all(orders.map(o=>postToCloud({action:'updateOrder',poolId:pool.id,order:o,status:'active'})));return alert(results.every(Boolean)?'已重新核對得標，請買家確認綁物後再正式結算。':'同步失敗，請重新查核。');}
+ const ok=await postToCloud({action:'settlePool23',poolId:pool.id,orders});if(ok)alert('已完成正式結算');
 }
-
-function toggleOrderFlag(orderId, flagName) {
-  const pool = getActivePool();
-  const list = appState.ordersByPool[pool.id] || [];
-  const ord = list.find(o => o.id === orderId);
-  if (!ord) return;
-  const nextVal = !ord[flagName];
-  ord[flagName] = nextVal;
-
-  // 【需求 2】新增：自動發訊息：已寄出 / 已付訂金
-  if (flagName === "paidDeposit" && nextVal === true) {
-    const settledAmt = getOrderSettledAmount(ord);
-    const msg =
-      `💰【已付訂金確認通知】\n` +
-      `買家：${ord.alias}（單號：${ord.id}）\n` +
-      `盤別：${pool.name}\n` +
-      `已確認收到您的訂金！目前得標結算金額為 $${settledAmt}，感謝您的配合～`;
-    appendSystemChatToBuyer(ord, msg);
-  }
-  if (flagName === "shipped" && nextVal === true) {
-    const msg =
-      `🚚【已寄出通知】\n` +
-      `買家：${ord.alias}（單號：${ord.id}）\n` +
-      `盤別：${pool.name}\n` +
-      `您的包裹已為您寄出囉！請留意取貨通知或物流進度，收到後歡迎回報平安～`;
-    appendSystemChatToBuyer(ord, msg);
-  }
-
-  saveLocalState();
-  postToCloud({ action: "updateOrder", poolId: pool.id, status: "active", order: ord });
-  renderAdminOrders();
-}
+async function toggleOrderFlag(orderId,flagName){const pool=getActivePool();const ord=(appState.ordersByPool[pool.id]||[]).find(o=>o.id===orderId);if(!ord)return;await postToCloud({action:'updateOrder',poolId:pool.id,status:'active',order:{...ord,[flagName]:!ord[flagName]}});}
 
 // ==================== 【需求 5】客人修改訂單可以直接刪除他不要的卡然後更新明細傳給後台 ====================
 async function buyerDeleteCardFromOrder(orderId,cardId,poolId){if(!confirm('確定刪除這張卡？'))return;await postToCloud({action:'deleteOrderCard',poolId,orderId,cardId});executeOrderLookup();}
@@ -2133,7 +2058,7 @@ function renderCardsCatalog() {
     const ranked = getRankedEntriesForCard(pool, card.id);
     const queueChips = ranked.length
       ? ranked.map((r, idx) => {
-          const cls = `alias-chip ${r.order.isVip ? "alias-red" : "alias-purple"} ${r.hasFullSetPriority ? "alias-set" : ""}`;
+          const cls = `alias-chip ${r.isVip ? "alias-red" : "alias-purple"} ${r.hasFullSetPriority ? "alias-set" : ""}`;
           const setMark = r.hasFullSetPriority ? "👗全套" : "";
           return `<span class="${cls}">#${idx + 1} ${escapeHtml(r.order.alias)} x${r.qty}${setMark}</span>`;
         }).join("")
@@ -2218,7 +2143,7 @@ function computeCartMetrics() {
 
   Object.entries(cartQuantities).forEach(([cardId, qty]) => {
     if (qty <= 0) return;
-    const card = (pool.cards || []).find(c => c.id === cardId);
+    const card = (pool.cards || []).find(c => String(c.id) === String(cardId));
     if (!card) return;
     totalCards += qty;
     subtotal += qty * Number(card.price || 0);
@@ -2447,6 +2372,7 @@ function renderLookupResults(phone,pin){
           </div>
         </div>
 
+        <div style="margin-top:8px;">${ord.paidDeposit?"✅ 已付訂金":"尚未付訂金"} ｜ ${ord.paidBalance?"✅ 已付尾款":"尚未付尾款"} ｜ ${ord.shipped?"🚚 已寄出":"尚未寄出"}</div>
         <div style="margin-top:8px;">
           <strong style="font-size:0.84rem;">卡片明細（點擊右側「🗑️ 刪除」可直接移除不要的卡並更新明細傳給後台）：</strong>
           ${(ord.items || []).length ? (ord.items || []).map(it => `
@@ -2630,7 +2556,7 @@ function togglePoolLocked() {
 
 function openAddCardToPoolModal() {
   if (document.getElementById('baseCardPicker307')) return;
-  const active = getActivePool(); if (!active || active.locked || active.settled) return alert("請選擇尚未關閉的盤別");
+  const active = getActivePool(); if (!active || active.settled) return alert("請選擇尚未關閉的盤別");
   const poolId = active.id;
   const d = document.createElement('dialog'); d.id='baseCardPicker307';
   d.style.cssText='width: min(560px, 92vw); max-height:85vh; border:1px solid #d8b4fe; border-radius:16px; padding:18px; color:#452070; background:white;';
@@ -2650,7 +2576,7 @@ function openAddCardToPoolModal() {
   const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-soft';b.textContent=label;b.onclick=fn;d.append(b);return b;};
   button('勾選搜尋結果',()=>{for(const e of entries)if(!e.row.hidden&&!e.cb.disabled)e.cb.checked=true;update();});
   button('清除選取',()=>{for(const e of entries)e.cb.checked=false;update();});
-  const add=button('加入本盤',async()=>{const p=current();if(!p||p.locked||p.settled||getActivePool()?.id!==poolId)return alert('盤別已變更，請重新開啟選卡');const selected=entries.filter(e=>e.cb.checked&&!e.cb.disabled);if(!selected.length)return alert('請先選擇卡片');add.disabled=true;const added=[];for(const e of selected){const s=(appState.baseSeries||[]).find(x=>x.id===e.s.id);const c=s&&(s.cards||[]).find(x=>e.c.id?x.id===e.c.id:x.code===e.c.code);if(!c||exists(p,s,c))continue;const copy={...JSON.parse(JSON.stringify(c)),id:'pcard-'+Date.now()+'-'+Math.random().toString(36).slice(2,10),seriesId:s.id,seriesName:s.name,price:Number(c.price??100),stock:Number(c.stock??1),bindReq:Number(c.bindReq??0)};p.cards.push(copy);added.push(copy.id);}if(!added.length){add.disabled=false;return alert('沒有可新增的卡片');}const ok=await postToCloud({action:'saveConfig',payload:{baseSeries:appState.baseSeries,pools:appState.pools,activePoolId:appState.activePoolId,vipList:appState.vipList,bossContact:appState.bossContact}});if(ok){saveLocalState();d.close();renderAll();alert('已加入 '+added.length+' 張卡片');}else{const latest=current();if(latest)latest.cards=latest.cards.filter(c=>!added.includes(c.id));saveLocalState();add.disabled=false;renderAll();}});
+  const add=button('加入本盤',async()=>{const p=current();if(!p||p.settled||getActivePool()?.id!==poolId)return alert('盤別已變更，請重新開啟選卡');const selected=entries.filter(e=>e.cb.checked&&!e.cb.disabled);if(!selected.length)return alert('請先選擇卡片');add.disabled=true;const added=[];for(const e of selected){const s=(appState.baseSeries||[]).find(x=>x.id===e.s.id);const c=s&&(s.cards||[]).find(x=>e.c.id?x.id===e.c.id:x.code===e.c.code);if(!c||exists(p,s,c))continue;const copy={...JSON.parse(JSON.stringify(c)),id:'pcard-'+Date.now()+'-'+Math.random().toString(36).slice(2,10),seriesId:s.id,seriesName:s.name,price:Number(c.price??100),stock:Number(c.stock??1),bindReq:Number(c.bindReq??0)};p.cards.push(copy);added.push(copy.id);}if(!added.length){add.disabled=false;return alert('沒有可新增的卡片');}const ok=await postToCloud({action:'saveConfig',payload:{baseSeries:appState.baseSeries,pools:appState.pools,activePoolId:appState.activePoolId,vipList:appState.vipList,bossContact:appState.bossContact}});if(ok){saveLocalState();d.close();renderAll();alert('已加入 '+added.length+' 張卡片');}else{const latest=current();if(latest)latest.cards=latest.cards.filter(c=>!added.includes(c.id));saveLocalState();add.disabled=false;renderAll();}});
   button('手動新增卡片',()=>{d.close();manualAddCardToPool307();});button('取消',()=>d.close());
   d.addEventListener('close',()=>d.remove());document.body.append(d);update();d.showModal();
 }
@@ -2717,7 +2643,7 @@ function adminCardTile307(c, scope, series, pool) {
   const sid = escapeHtml(encodeURIComponent(String(series.id || c.seriesId || '')).replace(/'/g,'%27'));
   const edit = `openCardDetailModal('${scope}',decodeURIComponent('${id}'),decodeURIComponent('${sid}'))`;
   const ranked = pool ? getRankedEntriesForCard(pool,c.id) : [];
-  const queue = ranked.map((r,i)=>`<span class="alias-chip ${r.order.isVip?'alias-red':'alias-purple'} ${r.hasFullSetPriority?'alias-set':''}">#${i+1} ${escapeHtml(r.order.alias)} x${r.qty}${r.hasFullSetPriority?' 👗全套':''}</span>`).join('');
+  const queue = ranked.map((r,i)=>`<span class="alias-chip ${r.isVip?'alias-red':'alias-purple'} ${r.hasFullSetPriority?'alias-set':''}">#${i+1} ${escapeHtml(r.order.alias)} x${r.qty}${r.hasFullSetPriority?' 👗全套':''}</span>`).join('');
   return `<div class="item-card"><div><div class="card-badges">
   <span class="badge badge-series">${escapeHtml(series.name || c.seriesName || c.seriesId || '')}</span>
   ${c.isHot?'<span class="badge badge-hot">⭐️ 熱卡</span>':''}${c.isBind?'<span class="badge badge-bind">🌙 綁卡</span>':''}${c.setId?`<span class="badge badge-set">👗 ${escapeHtml(c.setId)}</span>`:''}</div>
@@ -2869,8 +2795,8 @@ function receiptGroupsFor(pool) {
  (appState.ordersByPool[pool.id] || []).forEach(o=>{const key=JSON.stringify([String(o.phone||''),String(o.pin||'')]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o)});
  return [...groups.values()];
 }
-function receiptTotals(orders){return orders.reduce((a,o)=>{const n=getOrderSettledAmount(o);a.total+=n;a.paid+=o.paidDeposit?Math.ceil(n*poolRules(appState.pools.find(p=>p.id===o.poolId)).deposit/100):0;a.settled=a.settled&&!!o.isSettled;return a},{total:0,paid:0,settled:true})}
-function receiptText(pool,orders){const t=receiptTotals(orders);return ['🌷 呷嘎秘密偶像公主',pool.name+'｜'+(t.settled?'得標結算收據':'暫估明細（尚未正式結算）'),'買家：'+(orders[0].alias||orders[0].socialName||''),...orders.flatMap(o=>{const items=o.isSettled?(o.wonItems||[]):(o.items||[]);const a=o.addon||{};return ['單號：'+o.id,...items.map(i=>i.name+' x'+i.qty+' $'+(i.qty*i.price)), '加購：'+(a.type||'盲包')+' 稀有 '+(a.rareQty||0)+'／普通 '+(a.normalQty||0),'本單金額：$'+getOrderSettledAmount(o),'出貨：'+(o.shipped?'已寄出':'未寄出')]}),'合計：$'+t.total,'已標記訂金（按本盤比例估算）：$'+t.paid,'剩餘金額（估算）：$'+(t.total-t.paid)].join('\n')}
+function receiptTotals(orders){return orders.reduce((a,o)=>{const n=getOrderSettledAmount(o);a.total+=n;a.paid+=o.paidBalance?n:o.paidDeposit?Math.ceil(n*poolRules(appState.pools.find(p=>p.id===o.poolId)).deposit/100):0;a.settled=a.settled&&!!o.isSettled;return a},{total:0,paid:0,settled:true})}
+function receiptText(pool,orders){const t=receiptTotals(orders);return ['🌷 呷嘎秘密偶像公主',pool.name+'｜'+(t.settled?'得標結算收據':'暫估明細（尚未正式結算）'),'買家：'+(orders[0].alias||orders[0].socialName||''),...orders.flatMap(o=>{const items=o.isSettled?(o.wonItems||[]):(o.items||[]);const a=o.addon||{};return ['單號：'+o.id,...items.map(i=>i.name+' x'+i.qty+' $'+(i.qty*i.price)), '加購：'+(a.type||'盲包')+' 稀有 '+(a.rareQty||0)+'／普通 '+(a.normalQty||0),'本單金額：$'+getOrderSettledAmount(o),'訂金：'+(o.paidDeposit?'已付訂金':'尚未付訂金'),'尾款：'+(o.paidBalance?'已付尾款':'尚未付尾款'),'出貨：'+(o.shipped?'已寄出':'未寄出')]}),'合計：$'+t.total,'已標記付款（按本盤比例估算）：$'+t.paid,'剩餘金額（估算）：$'+(t.total-t.paid)].join('\n')}
 function showPoolReceipt(pool,orders,admin){const d=document.createElement('dialog');d.style.cssText='max-width:90vw;width:440px;border:1px solid #d8b4fe;border-radius:16px;padding:20px;color:#452070';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;font:inherit';pre.textContent=receiptText(pool,orders);d.append(pre);const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn btn-soft';b.textContent=label;b.onclick=fn;d.append(b)};btn('列印',()=>{const w=window.open('','_blank');if(!w){alert('請允許彈出視窗');return}const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=pre.textContent;w.document.body.append(p);w.print()});if(admin)btn('複製收據',()=>navigator.clipboard.writeText(pre.textContent).then(()=>alert('已複製')).catch(()=>alert('請手動複製')));btn('關閉',()=>d.close());d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function renderReceiptPanel(){const sel=document.getElementById('receiptPoolSelect');sel.replaceChildren(new Option('全部盤別（總覽）','all'),...appState.pools.map(p=>new Option(p.name,p.id)));sel.value=receiptOverview?'all':getActivePool().id;const pools=receiptOverview?appState.pools:[getActivePool()];const area=document.getElementById('receiptGroups');area.replaceChildren();let count=0,total=0,paid=0;for(const p of pools){const groups=receiptGroupsFor(p);for(const orders of groups){const t=receiptTotals(orders);count+=orders.length;total+=t.total;paid+=t.paid;const b=document.createElement('button');b.className='btn btn-soft btn-sm';b.textContent=p.name+'｜'+(orders[0].alias||'買家')+'｜$'+t.total+'｜收據';b.onclick=()=>showPoolReceipt(p,orders,true);area.append(b)}}document.getElementById('receiptSummary').textContent=`有效訂單 ${count} 筆｜金額 $${total}｜已標記訂金估算 $${paid}｜剩餘估算 $${total-paid}`;}
 function renderBuyerReceipts(phone,pin){const area=document.getElementById('buyerPoolReceipts');area.replaceChildren();for(const p of appState.pools){const orders=(appState.ordersByPool[p.id]||[]).filter(o=>o.phone===phone&&sessionPhone===phone&&sessionPin===pin);if(!orders.length)continue;const b=document.createElement('button');b.className='btn btn-soft';b.textContent=p.name+'｜查看收據';b.onclick=()=>showPoolReceipt(p,orders,false);area.append(b)}}
@@ -2949,10 +2875,10 @@ function renderAdminOrders() {
           ` : `
             <div style="display:flex; flex-direction:column; gap:5px;">
               <button class="btn btn-sm ${o.paidDeposit ? "btn-success" : "btn-soft"}" onclick="toggleOrderFlag('${o.id}', 'paidDeposit')">
-                ${o.paidDeposit ? "✅ 已付訂金(已發訊)" : "💰 標記已付訂金並發訊"}
-              </button>
+                ${o.paidDeposit ? "✅ 已付訂金" : "💰 標記已付訂金"}
+              </button><button class="btn btn-soft btn-sm" onclick="toggleOrderFlag('${o.id}', 'paidBalance')">${o.paidBalance?'✅ 已付尾款':'標記已付尾款'}</button>
               <button class="btn btn-sm ${o.shipped ? "btn-success" : "btn-soft"}" onclick="toggleOrderFlag('${o.id}', 'shipped')">
-                ${o.shipped ? "🚚 已寄出(已發訊)" : "📦 標記已寄出並發訊"}
+                ${o.shipped ? "🚚 已寄出" : "📦 標記已寄出"}
               </button>
             </div>
           `}
@@ -3003,7 +2929,7 @@ function appendForceBindCard() {
   const pool = getActivePool();
   const cardId = document.getElementById("bfbBindCardSelect").value;
   const qty = Math.max(1, parseInt(document.getElementById("bfbBindCardQty").value || "1", 10));
-  const card = (pool.cards || []).find(c => c.id === cardId);
+  const card = (pool.cards || []).find(c => String(c.id) === String(cardId));
   if (!card) return;
 
   const existing = tempForceBindCards.find(it => it.cardId === card.id);
@@ -3081,12 +3007,12 @@ function renderAdminRanking() {
     const ranked = getRankedEntriesForCard(pool, c.id);
     const listHtml = ranked.length
       ? (() => {
-          let remaining = Math.max(0, Number(c.stock) || 1);
+          let remaining = Math.max(0, Number(c.stock ?? 1));
           return ranked.map((r, i) => {
             const wonQty = Math.max(0, Math.min(remaining, Number(r.qty) || 0));
             remaining -= wonQty;
             return `<div style="margin-bottom:3px;">
-            <span class="${r.order.isVip ? "vip-red" : "normal-purple"}">#${i + 1} ${escapeHtml(r.order.alias)}</span>
+            <span class="${r.isVip ? "vip-red" : "normal-purple"}">#${i + 1} ${escapeHtml(r.order.alias)}</span>
             <strong>x${r.qty}</strong>
             ${r.hasFullSetPriority ? `<span class="badge badge-set">👗整套全收</span>` : ""}
             <span style="font-size:0.75rem; color:var(--text-muted);">(試算$${r.totalAmount} / 共${r.totalQty}張)</span>
@@ -3256,10 +3182,10 @@ function openCardDetailModal(scope, cardId, seriesId = null) {
   let card = null;
   if (scope === "pool") {
     const pool = getActivePool();
-    card = (pool.cards || []).find(c => c.id === cardId);
+    card = (pool.cards || []).find(c => String(c.id) === String(cardId));
   } else {
-    const sObj = (appState.baseSeries || []).find(s => s.id === seriesId) || (appState.baseSeries || []).find(s => (s.cards || []).some(c => c.id === cardId));
-    card = sObj ? (sObj.cards || []).find(c => c.id === cardId) : null;
+    const sObj = (appState.baseSeries || []).find(s => s.id === seriesId) || (appState.baseSeries || []).find(s => (s.cards || []).some(c => String(c.id) === String(cardId)));
+    card = sObj ? (sObj.cards || []).find(c => String(c.id) === String(cardId)) : null;
   }
   if (!card) return;
 
@@ -3283,10 +3209,10 @@ async function saveCardDetailModal() {
   let card = null;
   if (scope === "pool") {
     const pool = getActivePool();
-    card = (pool.cards || []).find(c => c.id === cardId);
+    card = (pool.cards || []).find(c => String(c.id) === String(cardId));
   } else {
     for (const s of (appState.baseSeries || [])) {
-      const found = (s.cards || []).find(c => c.id === cardId);
+      const found = (s.cards || []).find(c => String(c.id) === String(cardId));
       if (found) { card = found; break; }
     }
   }
@@ -3434,7 +3360,7 @@ function escapeHtml(str) {
 }
 
 
-function poolRules(p){return {text:'',priority:['vip','set','amount','qty','time'],credit:1,deposit:50,...(p&&p.rules29||{})};}
+function poolRules(p){const def=['vip','set','amount','qty','time'];const r={text:'',priority:def,credit:1,deposit:50,...(p&&p.rules29||{})};const a=(Array.isArray(r.priority)?r.priority:String(r.priority||'').split(/[,，]/)).map(x=>String(x).trim().toLowerCase());r.priority=a.length===5&&new Set(a).size===5&&a.every(x=>def.includes(x))?a:def;return r;}
 function saveRulesConfig29(){saveLocalState();postToCloud({action:'saveConfig',payload:{baseSeries:appState.baseSeries,pools:appState.pools,activePoolId:appState.activePoolId,vipList:appState.vipList,bossContact:appState.bossContact}});}
 function recalcPool29(p){for(const o of appState.ordersByPool[p.id]||[]){o.originalAddon ||= {...o.addon};o.addonConfirmed=false;o.isSettled=false;recalculateBuyerOrderAfterClose(p,o);postToCloud({action:'updateOrder',poolId:p.id,status:'active',order:o});}saveLocalState();}
 function editPoolRules(){const p=getActivePool();if(p.settled)return alert('已正式結算，請勿直接更改規則');const r=poolRules(p);const d=document.createElement('dialog');d.style.cssText='max-width:90vw;width:450px;padding:20px;border-radius:16px';d.innerHTML='<h3>本盤規則設定</h3><p>優先順序：vip=VIP、set=整套、amount=金額、qty=數量、time=時間</p><label>優先順序 <input id="r29priority"></label><p>每份加購抵扣張數 <input id="r29credit" type="number" min="1" max="100"></p><p>訂金比例 % <input id="r29deposit" type="number" min="0" max="100"></p><p>本盤補充規則</p><textarea id="r29text" rows="5" style="width:100%"></textarea><p><button id="r29save">儲存並重算本盤</button> <button id="r29reset">恢復預設</button> <button id="r29close">關閉</button></p>';document.body.append(d);const q=id=>d.querySelector('#r29'+id);function fill(v){q('priority').value=v.priority.join(',');q('credit').value=v.credit;q('deposit').value=v.deposit;q('text').value=v.text;}fill(r);q('reset').onclick=()=>fill(poolRules(null));q('close').onclick=()=>d.close();q('save').onclick=()=>{const priority=q('priority').value.split(',').map(x=>x.trim());const credit=Number(q('credit').value),deposit=Number(q('deposit').value);if(priority.length!==5||new Set(priority).size!==5||priority.some(x=>!poolRules(null).priority.includes(x))||!Number.isInteger(credit)||credit<1||credit>100||!Number.isFinite(deposit)||deposit<0||deposit>100)return alert('設定格式錯誤');if(!confirm('確定重算 '+p.name+' 的 '+(appState.ordersByPool[p.id]||[]).length+' 筆訂單？'))return;p.rules29={priority,credit,deposit,text:q('text').value};recalcPool29(p);saveRulesConfig29();d.close();renderAll();};d.onclose=()=>d.remove();d.showModal();}
