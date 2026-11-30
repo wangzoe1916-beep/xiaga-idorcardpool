@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.15-batch-delete" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.15 批次刪卡版</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.20 雲端加速版</title>
 <style>
   :root {
     --pink-50: #fff5f9;
@@ -561,8 +561,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.15 批次刪卡版</span>
-<span class="sync-pill">v3.0.15 批次刪卡版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.20 雲端加速版</span>
+<span class="sync-pill">v3.0.20 雲端加速版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -695,7 +695,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.15 批次刪卡版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.20 雲端加速版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -1464,7 +1464,7 @@ function saveLocalState(){}
 let cloudWriteQueue=Promise.resolve(),cloudWritePendingCount=0,cloudRevision=null;
 let submitting=false, adminOpening=false, pendingOrderKey=null;
 let sessionToken='',sessionRole='',sessionPhone='',sessionPin='',ready=false;
-async function api(body){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),35000);try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'操作失敗');return d;}finally{clearTimeout(timer);}}
+async function api(body){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'操作失敗');return d;}catch(e){if(controller.signal.aborted)throw Error('雲端回應逾時，請先確認資料是否已儲存');throw e;}finally{clearTimeout(timer);}}
 async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;}
 
 function updateCloudBadge(text) {
@@ -1533,7 +1533,7 @@ function applyCloudSnapshot(data, showToast = false) {
 
 async function fetchCloudSnapshot(){return api(sessionToken?{action:'snapshot',token:sessionToken}:{action:'publicSnapshot'});}
 async function postToCloud(body){if(deleteBatch.length&&!poolCardDeleteBusy){alert("請先儲存待同步的刪卡，再進行其他修改");return false;}const role=sessionRole,token=sessionToken;let b=JSON.parse(JSON.stringify(body));if(!token){alert('請先登入');return false;}if(role==='buyer'&&b.action==='updateOrder'){b={action:b.status==='cancelled'?'cancelOrder':'adjustAddon',poolId:b.poolId,orderId:b.order.id,addon:b.order.addon};}b.token=token;cloudWritePendingCount++;const task=cloudWriteQueue.then(()=>api(b));cloudWriteQueue=task.catch(()=>{});try{const ack=await task;if(token===sessionToken&&Number.isFinite(Number(ack.revision)))cloudRevision=Math.max(cloudRevision??0,Number(ack.revision));return true;}catch(e){alert('雲端操作失敗：'+e.message);return false;}finally{cloudWritePendingCount--;if(!cloudWritePendingCount&&!poolCardDeleteBusy){try{const d=await fetchCloudSnapshot();if(token===sessionToken&&!poolCardDeleteBusy&&!deleteBatch.length&&!cloudWritePendingCount)applyCloudSnapshot(d);}catch(e){updateCloudBadge("雲端更新待確認："+e.message);}}}}
-async function syncFromCloud(showToast=false){if(showToast&&deleteBatch.length){return drainDeletes();}if(cloudSyncInFlight||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length||adminOpening||submitting)return;cloudSyncInFlight=true;const token=sessionToken;try{const d=await fetchCloudSnapshot();if(token!==sessionToken||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length)return;if(!d.config){ready=false;updateCloudBadge('尚未建立雲端盤別');return;}ready=true;if(showToast||cloudRevision===null||Number(d.revision)!==cloudRevision)applyCloudSnapshot(d,showToast);else updateCloudBadge("☁️ 雲端已同步 · R"+cloudRevision);}catch(e){updateCloudBadge('雲端讀取失敗：'+e.message);}finally{cloudSyncInFlight=false;}}
+async function syncFromCloud(showToast=false){if(showToast&&deleteBatch.length){return drainDeletes();}if(cloudSyncInFlight||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length||adminOpening||submitting)return;cloudSyncInFlight=true;const token=sessionToken;try{const d=await api({action:token?'snapshot':'publicSnapshot',...(token?{token}:{}),...(!showToast&&ready&&cloudRevision!==null?{ifRevision:cloudRevision}:{})});if(token!==sessionToken||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length)return;if(d.unchanged){updateCloudBadge('☁️ 雲端已同步 · R'+cloudRevision);return;}if(!d.config){ready=false;updateCloudBadge('尚未建立雲端盤別');return;}ready=true;if(showToast||cloudRevision===null||Number(d.revision)!==cloudRevision)applyCloudSnapshot(d,showToast);else updateCloudBadge("☁️ 雲端已同步 · R"+cloudRevision);}catch(e){updateCloudBadge('雲端讀取失敗：'+e.message);}finally{cloudSyncInFlight=false;}}
 
 function getActivePool() {
   let pool = appState.pools.find(p => p.id === appState.activePoolId);
@@ -1657,7 +1657,7 @@ function getRankedEntriesForCard(pool, cardId) {
         hasFullSetPriority,
         totalAmount: Number(ord.trialTotal || ord.totalAmount || 0),
         totalQty,
-        createdAt: Number(ord.createdAt || 0)
+        createdAt: Math.min(...matched.map(it=>Number(it.claimedAt || ord.createdAt || 0)))
       });
     }
   });
@@ -2751,28 +2751,18 @@ async function drainDeletes(){
   if(poolCardDeleteBusy||!deleteBatch.length)return;
   poolCardDeleteBusy=true;updateDeleteButton();
   const token=sessionToken;
-  const checked=[];
+  const batch=deleteBatch.slice();
   try{
-    do {
-      while(deleteBatch.length){
-        const item=deleteBatch.shift();
-        if(item.token!==sessionToken){deleteFailed.push(item);continue;}
-        const ok=await postToCloud({action:'deletePoolCard',poolId:item.poolId,cardId:item.cardId});
-        if(ok)checked.push(item);else deleteFailed.push(item);
-      }
-      await cloudWriteQueue;
-      const d=await fetchCloudSnapshot();
-      if(deleteBatch.length)continue;
-      if(token!==sessionToken)throw Error('登入狀態已變更');
-      if(cloudWritePendingCount)continue;
-      if(!d.config || !Array.isArray(d.config.pools) || Number(d.revision)<cloudRevision)throw Error('無法確認最新雲端資料');
-      for(const item of checked){const p=d.config.pools.find(p=>String(p.id)===String(item.poolId));if(p && p.cards.some(c=>String(c.id)===String(item.cardId)))deleteFailed.push(item);}
-      applyCloudSnapshot(d);renderAll();
-      if(deleteFailed.length){updateCloudBadge('⚠️ 部分刪卡未成功，請重新確認');alert('部分刪卡未成功，已重新讀取雲端資料，請確認後重試。');}
-      else updateCloudBadge('☁️ 刪卡已確認儲存');
-      deleteFailed=[];break;
-    }while(true);
-  }catch(e){updateCloudBadge('⚠️ 刪卡待確認，請立即同步');alert('刪卡尚未確認：'+e.message+'。請立即同步並確認卡片。');}
+    if(batch.some(item=>item.token!==token))throw Error('登入狀態已變更');
+    await cloudWriteQueue;
+    const ack=await api({action:'deletePoolCards',token,items:batch.map(({poolId,cardId})=>({poolId,cardId}))});
+    cloudRevision=Math.max(cloudRevision??0,Number(ack.revision));
+    const d=await fetchCloudSnapshot();
+    if(token!==sessionToken||!d.config||!Array.isArray(d.config.pools)||Number(d.revision)<cloudRevision)throw Error('無法確認最新雲端資料');
+    for(const item of batch){const p=d.config.pools.find(p=>String(p.id)===String(item.poolId));if(!p||(p.cards||[]).some(c=>String(c.id)===String(item.cardId)))throw Error('刪卡結果尚未確認');}
+    deleteBatch.splice(0,batch.length);
+    applyCloudSnapshot(d);renderAll();updateCloudBadge('☁️ 刪卡已確認儲存');
+  }catch(e){updateCloudBadge('⚠️ 刪卡待確認，請按儲存重試');alert('刪卡尚未確認：'+e.message+'。待同步清單已保留，可安全重試。');}
   finally{poolCardDeleteBusy=false;updateDeleteButton();}
 }
 document.addEventListener('click',e=>{if(!deleteBatch.length&&!poolCardDeleteBusy)return;const b=e.target.closest('button');if(!b)return;const a=b.getAttribute('onclick')||'';if(b.id==='saveDeleteBatch'||a.startsWith('deletePoolCard(')||a.startsWith('syncFromCloud(')||a.startsWith('openImageZoom('))return;e.preventDefault();e.stopImmediatePropagation();alert('請先儲存刪卡並同步雲端');},true);
