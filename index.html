@@ -7,9 +7,13 @@
 <meta content="no-cache, no-store, must-revalidate" http-equiv="Cache-Control"/>
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
-<meta content="3.0.38" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.38 七階段結單版</title>
+<meta content="3.0.39" name="application-version"/>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.39 七階段結單版</title>
 <style>
+#adminTab-orders .table-wrap:has(#adminOrdersTbody){overflow:visible;max-width:100%;}
+#adminOrdersTbody tr{vertical-align:top;}
+@media(max-width:900px){#adminTab-orders .table-wrap:has(#adminOrdersTbody) table,#adminOrdersTbody{display:block;width:100%;min-width:0!important;}#adminTab-orders .table-wrap:has(#adminOrdersTbody) thead{display:none;}#adminOrdersTbody tr:not([hidden]){display:block;padding:12px;margin:12px 0;border:1px solid #e5d4e5;border-radius:14px;overflow-wrap:anywhere;background:#fff;}#adminOrdersTbody tr[hidden]{display:none;}#adminOrdersTbody td{display:block;width:100%!important;min-width:0!important;white-space:normal!important;padding:8px 0;border-bottom:1px solid #f3e8f1;}#adminOrdersTbody td:last-child{border:0;}#adminOrdersTbody button{max-width:100%;white-space:normal;min-height:36px;}}
+
   :root {
     --pink-50: #fff5f9;
     --pink-100: #ffe4f0;
@@ -555,7 +559,7 @@
     font-size: 0.84rem;
   }
 
-  /* v3.0.38: the catalog must occupy the whole row when the poster is hidden. */
+  /* v3.0.39: the catalog must occupy the whole row when the poster is hidden. */
   #catalogContainer { grid-template-columns: 290px minmax(0,1fr); }
   #catalogContainer > div:last-child { min-width:0; }
   #seriesPosterArea.hidden + div { grid-column:1 / -1; }
@@ -578,8 +582,8 @@
 <body><button style="position:fixed;bottom:8px;right:8px;z-index:9999" onclick="location.reload()">登出／清除畫面</button>
 <header class="topbar">
 <div class="brand">
-<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.38 七階段結單版</span>
-<span class="sync-pill">v3.0.38 七階段結單版</span>
+<span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.39 七階段結單版</span>
+<span class="sync-pill">v3.0.39 七階段結單版</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -696,7 +700,7 @@
 <section class="container hidden" id="adminView"><button class="btn btn-soft" onclick="legacyOrders33(true)">舊獨立專區訂單紀錄</button>
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.38 七階段結單版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.39 七階段結單版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -770,6 +774,7 @@
 </div>
 </div>
 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+<button class="btn btn-soft btn-sm" onclick="history39(true)">歷史訂單／搜尋及匯出</button><button class="btn btn-soft btn-sm" onclick="orphans39()">舊盤資料清理</button>
 <button class="btn btn-success btn-sm" onclick="awardOverview24()">🏆 整盤得標總覽</button>
 <button class="btn btn-purple btn-sm" onclick="filterOrdersView('all')">全部有效訂單</button>
 <button class="btn btn-soft btn-sm" onclick="filterOrdersView('unpaid')">💰 未付訂金</button>
@@ -1463,7 +1468,7 @@ async function apiOnce32(body){const controller=new AbortController();const time
 // Retry only read-only snapshots explicitly rejected before acquiring a lock.
 // Never replay a write after a network failure or timeout.
 const sleep32=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function api(body){if(body.action==='saveConfig')body={...body,clientVersion:'3.0.38'};const read=body.action==='snapshot'||body.action==='publicSnapshot';for(let attempt=0;;attempt++){const d=await apiOnce32(body);if(!read||!d.busy||typeof body.ifRevision==='number')return d;if(attempt>=4)throw Error('雲端正在處理其他操作，請稍後重新同步');await sleep32(Math.max(1000,Math.min(8000,Number(d.retryAfterMs)||4000))+Math.random()*1000);}}
+async function api(body){if(body.action==='saveConfig')body={...body,clientVersion:'3.0.39'};const read=body.action==='snapshot'||body.action==='publicSnapshot';for(let attempt=0;;attempt++){const d=await apiOnce32(body);if(!read||!d.busy||typeof body.ifRevision==='number')return d;if(attempt>=4)throw Error('雲端正在處理其他操作，請稍後重新同步');await sleep32(Math.max(1000,Math.min(8000,Number(d.retryAfterMs)||4000))+Math.random()*1000);}}
 let syncRetryAt32=0,syncBusyCount32=0;
 async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;}
 
@@ -1531,7 +1536,8 @@ function applyCloudSnapshot(data, showToast = false) {
 }
 
 async function fetchCloudSnapshot(){return api(sessionToken?{action:'snapshot',token:sessionToken}:{action:'publicSnapshot'});}
-async function postToCloud(body){if(deleteBatch.length&&!poolCardDeleteBusy){alert("請先儲存待同步的刪卡，再進行其他修改");return false;}const role=sessionRole,token=sessionToken;let b=JSON.parse(JSON.stringify(body));if(!token){alert('請先登入');return false;}if(role==='buyer'&&b.action==='updateOrder'){b={action:b.status==='cancelled'?'cancelOrder':'adjustAddon',poolId:b.poolId,orderId:b.order.id,addon:b.order.addon};}b.token=token;cloudWritePendingCount++;const task=cloudWriteQueue.then(()=>api(b));cloudWriteQueue=task.catch(()=>{});try{const ack=await task;return true;}catch(e){alert('雲端操作失敗：'+e.message);return false;}finally{cloudWritePendingCount--;if(!cloudWritePendingCount&&!poolCardDeleteBusy){try{const d=await fetchCloudSnapshot();if(token===sessionToken&&!poolCardDeleteBusy&&!deleteBatch.length&&!cloudWritePendingCount)applyCloudSnapshot(d);}catch(e){updateCloudBadge("雲端更新待確認："+e.message);}}}}
+let refreshPending39=false;
+async function postToCloud(body){if(refreshPending39){alert("上一筆已儲存，正在更新畫面，請重新同步後再修改");return false;}if(deleteBatch.length&&!poolCardDeleteBusy){alert("請先儲存待同步的刪卡，再進行其他修改");return false;}const role=sessionRole,token=sessionToken;let b=JSON.parse(JSON.stringify(body));if(!token){alert('請先登入');return false;}if(role==='buyer'&&b.action==='updateOrder'){b={action:b.status==='cancelled'?'cancelOrder':'adjustAddon',poolId:b.poolId,orderId:b.order.id,addon:b.order.addon};}b.token=token;cloudWritePendingCount++;const task=cloudWriteQueue.then(()=>api(b));cloudWriteQueue=task.catch(()=>{});try{const ack=await task;if(ack.warning)alert(ack.warning);return true;}catch(e){alert('雲端操作失敗：'+e.message);return false;}finally{cloudWritePendingCount--;if(!cloudWritePendingCount&&!poolCardDeleteBusy){const refresh=async()=>{try{const d=await fetchCloudSnapshot();if(token===sessionToken&&!poolCardDeleteBusy&&!deleteBatch.length&&!cloudWritePendingCount)applyCloudSnapshot(d);}catch(e){cloudRevision=null;updateCloudBadge("雲端更新待確認："+e.message);}finally{refreshPending39=false;}};if(['cardPrice37','adminAddon30','adminAmount30','paymentFlag37','adminCancel30'].includes(b.action)){refreshPending39=true;updateCloudBadge('已收到雲端回覆，正在更新畫面');setTimeout(refresh,0);}else await refresh();}}}
 async function syncFromCloud(showToast=false){if(showToast&&deleteBatch.length){return drainDeletes();}if(cloudSyncInFlight||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length||adminOpening||submitting||(!showToast&&Date.now()<syncRetryAt32))return;cloudSyncInFlight=true;const token=sessionToken;try{const d=await api({action:token?'snapshot':'publicSnapshot',...(token?{token}:{}),...(!showToast&&ready&&cloudRevision!==null?{ifRevision:cloudRevision}:{})});if(token!==sessionToken||cloudWritePendingCount||poolCardDeleteBusy||deleteBatch.length)return;if(d.busy){syncBusyCount32++;syncRetryAt32=Date.now()+Math.min(30000,4000*Math.pow(2,Math.min(3,syncBusyCount32-1)))+Math.random()*1500;updateCloudBadge('☁️ 雲端處理中，稍後自動同步');return;}syncRetryAt32=0;syncBusyCount32=0;if(d.unchanged){updateCloudBadge('☁️ 雲端已同步 · R'+cloudRevision);return;}if(!d.config){ready=false;updateCloudBadge('尚未建立雲端盤別');return;}ready=true;if(showToast||cloudRevision===null||Number(d.revision)!==cloudRevision)applyCloudSnapshot(d,showToast);else updateCloudBadge("☁️ 雲端已同步 · R"+cloudRevision);}catch(e){syncBusyCount32++;syncRetryAt32=Date.now()+Math.min(45000,5000*Math.pow(2,Math.min(3,syncBusyCount32-1)))+Math.random()*1500;updateCloudBadge('雲端讀取暫未完成，將自動重試：'+e.message);}finally{cloudSyncInFlight=false;}}
 
 function getActivePool() {
@@ -2315,7 +2321,7 @@ async function submitOrder() {
     bossNote: ""
   };
 
-  const btn=document.getElementById('btnConfirmSubmitOrder');const label=btn.textContent;submitting=true;btn.disabled=true;btn.textContent='送出中，請勿重複點擊…';const signature=JSON.stringify([phone,pool.id,order.items,order.addon]);if(!pendingOrderKey||pendingOrderKey.signature!==signature)pendingOrderKey={signature,id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()};try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('register',phone,pin);delete order.pin;await api({action:'addOrder',token:sessionToken,poolId:pool.id,order,requestId:pendingOrderKey.id});pendingOrderKey=null;cartQuantities={};gameCart33={};checkoutFields33=[];closeModal('checkoutModal');cloudRevision=null;const d=await fetchCloudSnapshot();applyCloudSnapshot(d);alert('喊單已送出');}catch(e){alert('喊單或同步未完成：'+e.message+'，請先查單確認。');}finally{submitting=false;btn.disabled=false;btn.textContent=label;}
+  const btn=document.getElementById('btnConfirmSubmitOrder');const label=btn.textContent;submitting=true;btn.disabled=true;btn.textContent='送出中，請勿重複點擊…';const signature=JSON.stringify([phone,pool.id,order.items,order.addon]);if(!pendingOrderKey||pendingOrderKey.signature!==signature)pendingOrderKey={signature,id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()};try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('register',phone,pin);delete order.pin;await api({action:'addOrder',token:sessionToken,poolId:pool.id,order,requestId:pendingOrderKey.id});pendingOrderKey=null;cartQuantities={};gameCart33={};checkoutFields33=[];closeModal('checkoutModal');cloudRevision=null;renderBuyerAll();alert('喊單已送出');setTimeout(()=>syncFromCloud(true),0);}catch(e){alert('喊單或同步未完成：'+e.message+'，請先查單確認。');}finally{submitting=false;btn.disabled=false;btn.textContent=label;}
 
 }
 
@@ -2864,7 +2870,7 @@ function renderAdminOrders() {
           <div style="font-size:0.78rem;">📱 ${escapeHtml(o.phone)} ｜ 🔐 PIN: <strong>${escapeHtml(o.pin || "待客人再次驗證")}</strong></div>
         </td>
         <td>
-          ${stats28(o,pool)}${wonHtml}<button class="btn btn-sm" onclick="cards29('${o.id}')">查看選購卡圖</button> <button ${stage30(pool)!==4?"disabled":""} class="btn btn-sm" onclick="adminAddon29('${o.id}')">修改玩法數量／單價</button>
+          ${stats28(o,pool)}${wonHtml}<button class="btn btn-sm" onclick="cards29('${o.id}')">查看選購卡圖</button>
           <details ${Array.isArray(o.wonItems)?"":"open"}><summary>原始喊單／取消卡片</summary>${itemsHtml || "無卡片"}</details>
           <div style="margin-top:4px; font-size:0.78rem; color:var(--pink-500); font-weight:700;">
             🎁 加購：${addonLabel27(addon)}
@@ -2897,7 +2903,7 @@ function renderAdminOrders() {
           <div style="display:flex; flex-direction:column; gap:5px;">
             ${currentOrderFilter === "cancelled" ? "" : `
               <button ${stage30(pool)>=3?"disabled":""} class="btn btn-warning btn-sm" onclick="openBossForceBindModal('${o.id}')">👑 搶綁 / 調整綁物</button>
-              <button ${stage30(pool)!==1?"disabled":""} class="btn btn-soft btn-sm" onclick="bossEditOrderAmount('${o.id}')">💰 修改客人結算金額</button>
+              <button ${![1,4].includes(stage30(pool))?"disabled":""} class="btn btn-soft btn-sm" onclick="editOrder39('${o.id}')">✏️ 修改訂單</button>
               <button class="btn btn-danger btn-sm" onclick="bossCancelOrder('${o.id}')">🚫 老闆取消此訂單</button>
             `}
             
@@ -3396,7 +3402,7 @@ function bossEditOrderAmount(id){const p=getActivePool(),o=byId30(p,id);if(!o||s
 const apply30=applyCloudSnapshot;applyCloudSnapshot=function(d,t){const ok=apply30(d,t);if(ok&&sessionRole==='admin'&&!document.getElementById('adminView').classList.contains('hidden')&&!document.querySelector('dialog[open]')){try{renderAll();}catch(e){console.error('後台顯示錯誤',e);updateCloudBadge('資料已同步，但部分後台畫面顯示異常');}}return ok;};
 
 
-// v3.0.38 — each pool owns its own games, with legacy add-on compatibility.
+// v3.0.39 — each pool owns its own games, with legacy add-on compatibility.
 const DEFAULT_RULES33=`開放喊單：自由選卡、修改及取消。喊單不代表得標，請保管手機號碼與 PIN。
 紅字為併主／副併主／指定人員，紫字為一般買家。整套優先依同套裝編號判定，實際順位以上方本盤設定為準。
 綁物：藍字為應綁張數，先選喜歡的綁卡，再以可抵扣的玩法補足；整盤實體卡片售完可免除不足。玩法價格與抵扣張數依本盤商品標示。
@@ -3424,7 +3430,7 @@ adminAddon29=function(id){const p=getActivePool(),o=byId30(p,id);if(stage30(p)!=
 const moneyBase33=moneyText30;moneyText30=function(p){const m=statsMoney30(p);return moneyBase33(p)+(m.games33||[]).filter(g=>!['rareQty','normalQty','drawQty'].includes(g.id)).map(g=>'｜'+g.name+' '+g.qty+' 份 $'+(g.amount??g.qty*g.price)).join('');};
 statsText28=function(o,p){const items=(stage30(p)>=3||o.isSettled)&&Array.isArray(o.wonItems)?o.wonItems:o.items||[],all=items.concat(o.extraCards25||[]),a=normalizeAddon27(o.addon),n=i=>Number(i.qty||0),bind=all.reduce((s,i)=>s+(i.isBind?n(i):0),0),hot=all.reduce((s,i)=>s+(!i.isBind&&i.isHot?n(i):0),0),normal=all.reduce((s,i)=>s+(!i.isBind&&!i.isHot?n(i):0),0),need=items.reduce((s,i)=>s+n(i)*Number(i.bindReq||0),0),covered=bind+addonUnits33(p,a);return `熱卡 ${hot} 張｜普通卡 ${normal} 張｜綁卡 ${bind} 張｜共 ${hot+normal+bind} 張\n應綁 ${need} 張｜已抵扣 ${covered} 張｜尚差 ${Math.max(0,need-covered)} 張（全盤售罄可免補）\n`+games33(p).filter(g=>gameQty33(a,g.id)>0).map(g=>g.name+' ×'+gameQty33(a,g.id)+' $'+gameQty33(a,g.id)*price35(p,o,g.id)+'（單價 $'+price35(p,o,g.id)+'）').join('｜');};
 async function legacyOrders33(admin){const d=dialog30('舊獨立專區訂單紀錄');if(!admin&&sessionRole!=='buyer'){element30('p','請先以手機號碼及 PIN 查單登入。',d);return;}const data=await api({action:'shop28List',token:sessionToken});for(const o of data.orders){const box=element30('section',null,d);element30('p',o.id+'｜'+o.name+'｜$'+o.total,box);for(const x of o.items)element30('p',x.name+' ×'+x.qty+'｜$'+x.qty*x.price,box);for(const [flag,label] of [['paidDeposit','訂金'],['paidBalance','尾款'],['shipped','寄出']]){if(admin)button30(box,label+'：'+(o[flag]?'已完成':'未完成'),async()=>{await api({action:'shop28Flag',token:sessionToken,id:o.id,flag});d.close();legacyOrders33(true);});else element30('p',label+'：'+(o[flag]?'已完成':'未完成'),box);}}if(!data.orders.length)element30('p','沒有舊獨立訂單',d);}
-// v3.0.38 independent buyer order display; a bad order cannot hide other pools.
+// v3.0.39 independent buyer order display; a bad order cannot hide other pools.
 function price35(p,o,id){const g=games33(p).find(x=>x.id===id);return Number(o?.prices35?.[id]??g?.price??0);}
 function cost35(p,a,o){return games33(p).reduce((n,g)=>n+gameQty33(a,g.id)*price35(p,o,g.id),0);}
 function changeText35(p,o){const c=o.change29;if(!c)return '';const before={prices35:c.beforePrices||{}},after={prices35:c.afterPrices||{}};return games33(p).map(g=>[g,gameQty33(c.before,g.id),gameQty33(c.after,g.id),price35(p,before,g.id),price35(p,after,g.id)]).filter(([g,a,b,x,y])=>a!==b||x!==y).map(([g,a,b,x,y])=>g.name+'：'+a+' 份 × $'+x+' → '+b+' 份 × $'+y).join('｜')+'｜總額 $'+c.beforeTotal+' → $'+c.afterTotal;}
@@ -3439,17 +3445,25 @@ const orders35Base=renderAdminOrders;renderAdminOrders=function(){orders35Base()
 
 
 
-// v3.0.38: price-only dialog for all closed stages, with paid-order safeguards.
+// v3.0.39: price-only dialog for all closed stages, with paid-order safeguards.
 function pricePaid37(p,id){return (appState.ordersByPool[p.id]||[]).some(o=>(o.paidDeposit||o.paidBalance||o.shipped)&&(stage30(p)>=3?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[]).some(i=>String(i.cardId)===String(id)));}
 function paidEstimate37(p,o,total){if(!o.paidDeposit&&!o.paidBalance)return 0;const ref=o.paidReference37;if(ref&&ref.deposit===!!o.paidDeposit&&ref.balance===!!o.paidBalance&&Number.isFinite(ref.amount))return ref.amount;return o.paidBalance?total:Math.ceil(total*poolRules(p).deposit/100);}
 function balanceText37(p,o,total){const n=total-paidEstimate37(p,o,total);return n<0?'應退款估算 $'+(-n):'尚需付款估算 $'+n;}
 function priceDialog37(p,id){if(sessionRole!=='admin')return;const c=(p.cards||[]).find(c=>String(c.id)===String(id));if(!c)return alert('找不到卡片');const expectedPrice=Number(c.price||0),d=dialog30('修改本盤卡片金額'),i=number30(d,expectedPrice,0,10000000);element30('p',c.name+'｜原價 $'+expectedPrice,d);element30('p','本盤所有實際得標及加購此卡的有效訂單同步更新；不改得標、數量、庫存或基本盤。',d);if(stage30(p)===5||stage30(p)===6)element30('p','已確認但受改價影響的客人需再次確認金額。',d);if(stage30(p)===7)element30('p','正式成單狀態保留；請通知受影響的客人。',d);const paid=pricePaid37(p,id);if(paid)element30('p','有已付款／出貨訂單，補退款需人工核對。',d).style.color='#b91c1c';button30(d,'儲存價格並同步訂單',async()=>{const price=Number(i.value);if(i.value.trim()===''||!Number.isSafeInteger(price)||price<0||price>10000000)return alert('請輸入有效整數單價');if(price===expectedPrice)return d.close();if(!confirm('確定 $'+expectedPrice+' → $'+price+'，同步更新訂單？'+(paid?'\n已付款／出貨訂單的補退款由老闆人工處理。':'')))return;if(await postToCloud({action:'cardPrice37',poolId:p.id,cardId:id,price,expectedPrice,confirmPaid:paid})){d.close();renderAll();alert('已儲存新價格並更新相關訂單。');}},false,'btn btn-purple');}
 
+
+function editOrder39(id){const stage=stage30(getActivePool());if(stage===1)return bossEditOrderAmount(id);if(stage===4)return adminAddon29(id);alert('此階段不可修改個別玩法／總金額；卡片價格仍可由本盤卡片管理修改。');}
+deleteCurrentPool=async function(){const p=getActivePool();if(!p||appState.pools.length<=1)return alert('至少需保留一個盤別');if(!confirm('封存並刪除「'+p.name+'」？所有訂單與付款出貨紀錄保留為唯讀歷史；盤別及其卡片不再參與排單。'+(stage30(p)!==7?'\n本盤尚未正式成單，封存後不能繼續結算。':'')))return;if(!confirm('再次確認：永久移除盤別，保留訂單歷史？'))return;if(await postToCloud({action:'archivePool39',poolId:p.id,confirm:true}))renderAll();};
+function archiveText39(e){const p=e.pool,o=e.order,items=p.stage==null?(o.isSettled?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[]):p.stage>=3?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[];const defs=p.games||[];return [p.name+'｜'+(e.status==='cancelled'?'已取消':'已封存（唯讀）'), '單號 '+o.id+'｜'+(o.timestamp||''),'金額 $'+getOrderSettledAmount(o)+'｜訂金 '+(o.paidDeposit?'已付':'未付')+'｜尾款 '+(o.paidBalance?'已付':'未付')+'｜'+(o.shipped?'已寄出':'未寄出'),...items.map(i=>(i.name||i.code||i.cardId)+' ×'+i.qty+'｜單價 $'+i.price),...(defs.length?defs.filter(g=>gameQty33(o.addon||{},g.id)>0).map(g=>g.name+' ×'+gameQty33(o.addon||{},g.id)+'｜單價 $'+(o.prices35?.[g.id]??g.price)):[addonLabel27(o.addon||{})]),...(o.bossNote?['備註：'+o.bossNote]:[])].join('\n');}
+async function history39(admin){if(admin?sessionRole!=='admin':sessionRole!=='buyer')return alert('請先登入');const token=sessionToken,d=dialog30(admin?'歷史訂單｜唯讀':'我的歷史訂單｜唯讀'),search=admin?element30('input',null,d):null,area=element30('div',null,d);if(search)search.placeholder='盤名／單號／手機／買家';let seq=0;async function load(offset=0){const s=++seq;area.textContent='讀取歷史訂單…';try{const r=await api({action:'archiveHistory39',token,search:search?.value||'',offset});if(s!==seq||token!==sessionToken)return;area.replaceChildren();element30('p','共 '+r.total+' 筆｜'+(r.total?offset+1:0)+'–'+Math.min(offset+r.entries.length,r.total),area);for(const e of r.entries){const box=element30('section',null,area);box.className='order-card-box';element30('p',archiveText39(e)+(admin?'\n買家 '+(e.order.socialName||e.order.nickname||'')+'｜'+(e.order.phone||''):''),box).style.whiteSpace='pre-wrap';}if(offset>0)button30(area,'上一頁',()=>load(Math.max(0,offset-30)));if(offset+r.entries.length<r.total)button30(area,'下一頁',()=>load(offset+30));if(admin&&r.entries.length)button30(area,'匯出全部符合搜尋的訂單（JSON）',async()=>{try{let all=[],pos=0;while(true){const page=await api({action:'archiveHistory39',token,search:search?.value||'',offset:pos});if(token!==sessionToken)return;all.push(...page.entries);pos+=page.entries.length;if(!page.entries.length||pos>=page.total)break;}const url=URL.createObjectURL(new Blob([JSON.stringify(all,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='歷史訂單.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){alert(e.message);}});}catch(e){area.textContent='歷史訂單查詢失敗：'+e.message;}}if(search)button30(d,'搜尋',()=>load());await load();}
+async function orphans39(){if(sessionRole!=='admin')return;const d=dialog30('舊盤殘留訂單清理');try{const r=await api({action:'archiveOrphans39',token:sessionToken});if(!r.pools.length)element30('p','沒有已刪盤殘留訂單。',d);for(const p of r.pools){const t=element30('section',null,d);element30('p',p.name+'｜'+p.count+' 筆',t);button30(t,'封存並清理',async()=>{if(confirm('將這 '+p.count+' 筆訂單移至歷史，確定？')&&await postToCloud({action:'archivePool39',poolId:p.id,confirm:true,orphan:true})){d.close();orphans39();}});}}catch(e){element30('p',e.message,d);}}
+const lookupRender39=renderLookupResults;renderLookupResults=function(phone,pin){lookupRender39(phone,pin);if(sessionRole==='buyer'&&sessionPhone===phone&&sessionPin===pin)button30(document.getElementById('lookupResultsArea'),'我的歷史訂單',()=>history39(false));};
+
 // 啟動初始化
 
 updateCloudBadge("☁️ 正在載入雲端資料…");
  syncFromCloud(false);
-// v3.0.38: separate local display refresh from network polling; stagger clients.
+// v3.0.39: separate local display refresh from network polling; stagger clients.
 setInterval(() => {
   if(document.hidden)return;
   if(sessionRole==='admin')checkAutoFail80AllPools();
