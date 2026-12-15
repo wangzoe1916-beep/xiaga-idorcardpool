@@ -700,7 +700,7 @@
 <section class="container hidden" id="adminView"><button class="btn btn-soft" onclick="legacyOrders33(true)">舊獨立專區訂單紀錄</button>
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.50 七階段結單版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.50 UI 1｜清楚版)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -714,8 +714,9 @@
 </div>
 <!-- Subtab 1: 盤別管理（含手動開關整盤失敗/成立、結單綁檢） -->
 <div id="adminTab-pools">
-<div style="background:var(--purple-50); padding:14px; border-radius:16px; margin-bottom:16px;">
-<h4 style="margin:0 0 10px 0; color:var(--purple-700);">➕ 開設新盤（可設定截止倒數與 80% 未售出自動流團）</h4>
+<details style="background:var(--purple-50); padding:12px 14px; border-radius:16px; margin-bottom:12px;">
+<summary style="cursor:pointer;font-weight:800;color:var(--purple-700);">➕ 開設新盤（點此展開）</summary>
+<div style="margin-top:12px;">
 <div class="form-grid">
 <div class="field">
 <label>新盤名稱 *</label>
@@ -738,7 +739,7 @@
 </div>
 <button class="btn btn-soft" onclick="createNewPool(true)" style="margin-top:10px;">建立空白盤</button>
 <button class="btn btn-pink" onclick="createNewPool()" style="margin-top:10px;">✨ 建立新盤並套用基準設定</button>
-</div>
+</div></details>
 <!-- 目前編輯盤別控制列 -->
 <div style="background:#fff5fa; border:1.5px solid var(--pink-200); padding:12px 14px; border-radius:16px; margin-bottom:12px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
@@ -747,8 +748,30 @@
 <span class="status-pill status-open" id="adminPoolStateLabel">接單中</span>
 <span class="status-pill status-open" id="adminPoolDealLabel">狀態：接單/未定</span>
 </div>
+<section id="adminHotPanel50UI" style="flex:1 0 100%;min-width:0;background:#fff;border:2px solid #d8b4fe;border-radius:14px;padding:14px;box-sizing:border-box;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <h3 style="margin:0;font-size:1.05rem;color:#6b21a8;">⭐ 熱門卡排單設定</h3>
+    <strong id="adminHotStatus50UI" style="border-radius:999px;padding:5px 10px;font-size:.86rem;" role="status">讀取中</strong>
+  </div>
+  <p id="adminHotPool50UI" style="margin:6px 0;font-weight:800;"></p>
+  <p id="adminHotDescription50UI" style="margin:6px 0 10px;font-size:.88rem;line-height:1.55;color:#4b5563;"></p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:10px 0;">
+    <div style="background:#f7f3ff;border-radius:10px;padding:10px;"><small>喊單總額（舉例）</small><div style="font-size:1.15rem;font-weight:800;">$800</div><small>普通卡 $500 ＋ 熱卡 $300</small></div>
+    <div style="background:#f0fdf4;border-radius:10px;padding:10px;"><small>有效競爭金額（舉例）</small><div id="adminHotExample50UI" style="font-size:1.15rem;color:#166534;font-weight:800;">$800</div><small>只影響順位，不是付款金額</small></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-purple" id="hotRankButton50" onclick="hotRankDialog50()">變更熱卡排單模式</button>
+    <button type="button" class="btn btn-soft" onclick="document.getElementById('saveCards44').scrollIntoView({block:'start',behavior:'smooth'})">前往卡片設定 ↓</button>
+  </div>
+  <p id="adminHotLock50UI" style="margin:8px 0;font-size:.82rem;color:#92400e;line-height:1.5;"></p>
+  <details open style="background:#faf5ff;padding:10px;border-radius:10px;">
+    <summary id="adminHotCount50UI" style="cursor:pointer;font-weight:800;">已標記熱卡</summary>
+    <div id="adminHotCards50UI" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:.84rem;overflow-wrap:anywhere;"></div>
+  </details>
+  <p style="font-size:.82rem;color:#6b7280;margin:8px 0 0;">① 在下方卡片設定勾選熱卡　② 儲存所有卡片設定並同步　③ 開啟本盤熱卡模式。</p>
+</section>
 <div style="display:flex; flex-wrap:wrap; gap:8px;">
-<button class="btn btn-purple btn-sm" onclick="editPoolRules()">📜 本盤規則設定</button> <button class="btn btn-purple btn-sm" id="hotRankButton50" onclick="hotRankDialog50()">⭐ 熱卡排單設定</button> <button class="btn btn-purple btn-sm" onclick="rulesDialog33()">公開規則編輯</button> <button class="btn btn-purple btn-sm" onclick="gamesDialog33()">＋新增玩法／管理</button>
+<button class="btn btn-purple btn-sm" onclick="editPoolRules()">📜 本盤規則設定</button> <button class="btn btn-purple btn-sm" onclick="rulesDialog33()">公開規則編輯</button> <button class="btn btn-purple btn-sm" onclick="gamesDialog33()">＋新增玩法／管理</button>
 <button class="btn btn-teal btn-sm" onclick="setPoolDealStatus('established')">✅ 第一次結算（依規則）</button>
 <button class="btn btn-danger btn-sm" onclick="setPoolDealStatus('failed')">❌ 手動設為「整盤失敗/流團」</button>
 <button class="btn btn-soft btn-sm" onclick="setPoolDealStatus('open')">🔄 恢復接單中</button>
@@ -2396,6 +2419,7 @@ async function buyerCancelOrder(orderId,poolId){if(!confirm('確定撤單？'))r
 function renderAdminAll() {
   enrichArchive307();
   renderAdminPoolSelects();
+  renderAdminHotPanel50UI();
   renderCopySeriesCheckboxes();
   renderAdminPoolCards();
   renderAdminOrders();
@@ -2806,6 +2830,7 @@ function renderAdminOrders() {
         </td>
         <td>
           <div style="font-size:0.8rem; color:var(--text-muted);">喊單試算：<strong>$${trialAmt}</strong></div>
+          ${currentOrderFilter!=="cancelled"&&hotRankEnabled50(pool)?`<div style="background:#f3e8ff;color:#6b21a8;padding:7px 9px;border-radius:8px;margin:5px 0;font-weight:800;">${stage30(pool)>=3?(Number.isFinite(o.rankAmountAtClose50)?"第一次結算競爭金額":"競爭金額參考（無快照）"):"有效排單競爭金額"}：$${rankAmount23(pool,o)}<div style="font-size:.73rem;font-weight:500;">不含熱卡金額，非付款金額</div></div>`:""}
           <div style="font-size:1.2rem; font-weight:900; color:#166534;">${stage30(pool)>=3?(o.isSettled?"正式得標金額":"目前得標金額"):"個人訂單金額"}：$${settledAmt}</div>
           <div style="font-size:0.75rem; color:#be123c;">${poolRules(pool).deposit}%訂金：$${dep50}<br>剩餘／退款估算：${balanceText37(pool,o,settledAmt)}</div>${showPriceChange38(pool,o)?`<div style="color:#b91c1c;font-weight:bold">卡片改價：$${o.cardPriceChange37.beforeTotal} → $${o.cardPriceChange37.afterTotal}</div>`:""}
           ${stage30(pool)>=3?`<div style="font-size:.78rem">${o.final30?'最終已確認':o.addonConfirmed?'本輪已確認':'本輪待確認'}</div>`:''}${o.isSettled ? `<span class="badge badge-set" style="margin-top:3px;">✅ 已正式結算</span>` : ""}
@@ -2947,7 +2972,7 @@ function saveBossForceBind() {
 function renderAdminRanking() {
   const pool = getActivePool();
   const tbody = document.getElementById("adminRankingTbody");
-  const closed=stage30(pool)>=3;document.getElementById("adminRankPolicy40").textContent=closed?"🏆 已結算｜以下得標數量為已儲存結果，不因改價或新規則重新分配。":"🏆 紅字 ＞ 金額高 ＞ 整彈 ＞ 整組 ＞ 先喊（以原始喊單金額及時間判定）";
+  const closed=stage30(pool)>=3,hot=hotRankEnabled50(pool),rankLabels={vip:'紅字',amount:hot?'有效競爭金額高':'金額高',series:'整彈',set:'整組',qty:'數量多',time:'先喊'};document.getElementById("adminRankPolicy40").textContent=(closed?"🏆 已結算｜得標數量為已儲存結果。":"🏆 "+poolRules(pool).priority.map(k=>rankLabels[k]||k).join(' ＞ ')+'（依原始喊單）')+' ｜ 熱卡模式：'+(hot?'不計競爭金額，仍正常收費':'照原規則計入競爭金額');
   tbody.innerHTML = (pool.cards || []).map(c => {
     const ranked = getRankedEntriesForCard(pool, c.id);
     const listHtml = ranked.length
@@ -2971,7 +2996,7 @@ function renderAdminRanking() {
       <tr>
         <td>${escapeHtml(c.seriesName || c.seriesId)}</td>
         <td>${c.setId ? `<span class="badge badge-set">${escapeHtml(c.setId)}</span>` : "-"}</td>
-        <td><strong>${escapeHtml(c.name)}</strong><div style="font-size:0.75rem; color:var(--text-muted);">開盤 ${c.stock || 1} 張</div></td>
+        <td><strong>${escapeHtml(c.name)}</strong>${c.isHot?`<div style="font-size:.8rem;color:#9f1239;font-weight:800;">⭐ 熱卡${hot?"｜不計競爭金額":"｜照常計入"}</div>`:""}<div style="font-size:0.75rem; color:var(--text-muted);">開盤 ${c.stock || 1} 張</div></td>
         <td>$${c.price} / 綁${c.bindReq || 0}</td>
         <td>${listHtml}</td>
       </tr>
@@ -3345,7 +3370,7 @@ function cartAddon33(){return packGames33(games33(getActivePool()).filter(g=>g.e
 function readFields33(fields){return packGames33((fields||[]).map(([g,i])=>[g,Number(i.value||0)]));}
 function gameFields33(parent,p,a,append,onchange,standalone,order){const box=element30('div',null,parent);box.className='card-grid';const result=[];for(const g of games33(p)){const q=gameQty33(a,g.id);if(!q&&(!g.enabled||(standalone&&!g.standalone)))continue;const t=tile30(box,{name:g.name,image:g.image},'$'+price35(p,order,g.id)+'｜抵扣 '+g.credit+' 張');if(g.description)element30('p',g.description,t);if(!g.enabled)element30('p','已停用（保留原購買）',t);const i=number30(t,q,append?q:0,(!g.enabled||(standalone&&!g.standalone))?q:999);if(onchange)i.oninput=onchange;result.push([g,i]);}return result;}
 function publicRulesText40(p){const current=poolRules(p).priority.includes('series');const old='紅字為併主／副併主／指定人員，紫字為一般買家。整套優先依同套裝編號判定，實際順位以上方本盤設定為準。',modern='紅字為併主／副併主／指定人員，紫字為一般買家。排單：紅字＞金額高＞整彈＞整組＞先喊。整彈指本盤同一彈所有可喊單卡款各至少一張（只在該彈優先）；金額以第一次結算前原始喊單總額（含玩法）計算；整組依同套裝編號判定；先喊依該卡原始喊單時間。';let text=p.publicRules33??(current?DEFAULT_RULES33:DEFAULT_RULES33.replace(modern,old));text=text.replace('客人完成第三階段確認後不可自行改單；若最終確認時有人取消，全盤退回第三階段，其他已確認客人只可追加，不可減少原有商品，所有有效訂單重新最終確認。','客人完成第三階段確認後，仍可於老闆開始核對前追加剩餘卡片，不可自行減少原有商品或更改已確認玩法；若最終確認時有人取消，全盤退回第三階段，其他已確認客人只可追加，不可減少原有商品，所有有效訂單重新最終確認。');if(current){text=text.replace(old,modern);const oldRank='紅字＞整彈＞金額高＞整組＞先喊',newRank='紅字＞金額高＞整彈＞整組＞先喊';const rank=poolRules(p).priority[1]==='series'?oldRank:newRank;text=text.replace(/紅字\s*[＞>]\s*(?:整彈\s*[＞>]\s*金額高|金額高\s*[＞>]\s*整彈)\s*[＞>]\s*整組\s*[＞>]\s*先喊/g,rank);}return text.replace('得標卡不可減少，剩餘卡先確認先得','全部得標只可新增；部分得標在第一次確認前可取消得標卡，剩餘卡先確認先得');}
-function renderRules33(){const p=getActivePool(),labels={vip:'併主／指定人員優先（紅字）',series:'整彈全收',set:'整組全收',amount:'金額高',qty:'數量多',time:'先喊'};labels.amount=hotRankEnabled50(p)?'有效排單金額高':'金額高';const hb=document.getElementById('hotRankButton50');if(hb){hb.textContent='⭐ 熱卡不計排單：'+(hotRankEnabled50(p)?'已開啟':'未開啟');hb.disabled=stage30(p)>=3;}document.getElementById('priority33').textContent=(stage30(p)>=3?'👑 本盤結算規則：':'👑 實際排單順位：')+poolRules(p).priority.map(k=>labels[k]).join(' ＞ ');const notice50=hotRankEnabled50(p)?'【系統排單金額】熱卡不計入有效排單金額，仍依售價付款；其他卡片及原有玩法計入。依第一次結算前原始喊單計算，不代表實際付款。':'';const detail50=publicRulesText40(p);document.getElementById('fullRulesDetail').textContent=notice50?notice50+'\n\n'+detail50.replaceAll('金額以第一次結算前原始喊單總額（含玩法）計算','金額以第一次結算前原始喊單計算（扣除熱卡、含玩法）'):detail50;document.getElementById('rulesShort33').textContent=notice50||detail50.split('\n')[0];document.getElementById('customPoolRules').textContent=poolRules(p).text||'';}
+function renderRules33(){const p=getActivePool(),labels={vip:'併主／指定人員優先（紅字）',series:'整彈全收',set:'整組全收',amount:'金額高',qty:'數量多',time:'先喊'};labels.amount=hotRankEnabled50(p)?'有效排單金額高':'金額高';document.getElementById('priority33').textContent=(stage30(p)>=3?'👑 本盤結算規則：':'👑 實際排單順位：')+poolRules(p).priority.map(k=>labels[k]).join(' ＞ ');const notice50=hotRankEnabled50(p)?'【系統排單金額】熱卡不計入有效排單金額，仍依售價付款；其他卡片及原有玩法計入。依第一次結算前原始喊單計算，不代表實際付款。':'';const detail50=publicRulesText40(p);document.getElementById('fullRulesDetail').textContent=notice50?notice50+'\n\n'+detail50.replaceAll('金額以第一次結算前原始喊單總額（含玩法）計算','金額以第一次結算前原始喊單計算（扣除熱卡、含玩法）'):detail50;document.getElementById('rulesShort33').textContent=notice50||detail50.split('\n')[0];document.getElementById('customPoolRules').textContent=poolRules(p).text||'';}
 function rulesDialog33(){const p=getActivePool(),d=dialog30(p.name+'｜公開規則編輯');element30('p','僅修改公開說明，不會改變系統排單順位、價格或訂單。',d);const t=element30('textarea',null,d);t.rows=18;t.style.width='100%';t.value=publicRulesText40(p);button30(d,'恢復新版預設',()=>t.value=publicRulesText40({...p,publicRules33:undefined}));button30(d,'儲存公開規則',async()=>{if(await postToCloud({action:'publicRules33',poolId:p.id,text:t.value})){d.close();renderAll();}});}
 function gamesDialog33(){const p=getActivePool(),d=dialog30(p.name+'｜玩法管理'),arr=JSON.parse(JSON.stringify(games33(p).filter(g=>!g.archived)));if(stage30(p)>=3){element30('p','本盤已結算，玩法價格與設定鎖定；核對階段可修改客人購買數量。',d);return;}const area=element30('div',null,d);function redraw(){area.replaceChildren();for(const g of arr){const b=element30('section',null,area);b.className='item-card';for(const [k,label,type] of [['name','名稱','text'],['price','本盤單價','number'],['credit','可抵扣張數（0=不可抵扣）','number'],['image','圖片網址','url'],['description','玩法介紹','text']]){element30('label',label,b);const input=element30(k==='description'?'textarea':'input',null,b);if(k!=='description')input.type=k==='image'?'text':type;input.value=g[k]??'';input.oninput=()=>g[k]=type==='number'?Number(input.value):input.value;}const file=element30('input',null,b);file.type='file';file.accept='image/png,image/jpeg,image/webp';file.onchange=()=>{const f=file.files[0];if(!f)return;if(f.size>200000)return alert('圖片請縮小至 200KB 內或使用網址');const rd=new FileReader();rd.onload=()=>{g.image=rd.result;redraw();};rd.readAsDataURL(f);};if(g.image){const im=element30('img',null,b);im.src=g.image;im.style.cssText='max-height:100px;object-fit:contain';}for(const [k,label] of [['enabled','開放販售'],['standalone','允許單獨購買']]){const lab=element30('label',label,b),ck=element30('input',null,lab);ck.type='checkbox';ck.checked=g[k];ck.onchange=()=>g[k]=ck.checked;}button30(b,'停用／移出客人頁面',()=>{g.enabled=false;redraw();});if(!['rareQty','normalQty','drawQty'].includes(g.id))button30(b,'刪除（保留歷史）',()=>{if(confirm('確定移除這個玩法？歷史訂單仍保留。')){arr.splice(arr.indexOf(g),1);redraw();}});}}redraw();button30(d,'＋新增玩法',()=>{arr.push({id:globalThis.crypto?.randomUUID?.()||'game-'+Date.now()+'-'+Math.random().toString(36).slice(2),name:'',price:0,credit:1,image:'',description:'',enabled:true,standalone:true});redraw();});button30(d,'儲存本盤玩法',async()=>{if(arr.some(x=>!x.name.trim()))return alert('請填寫玩法名稱');if(await postToCloud({action:'games33',poolId:p.id,games:arr})){d.close();renderAll();}});}
 const cardsBase33=renderCardsCatalog;renderCardsCatalog=function(){if(currentCategoryTab!=='GAMES33')return cardsBase33();const p=getActivePool(),grid=document.getElementById('cardsGrid');document.getElementById('seriesPosterArea').classList.add('hidden');document.getElementById('categoryNotice').classList.add('hidden');grid.replaceChildren();for(const g of games33(p).filter(g=>g.enabled)){const t=element30('div',null,grid);t.className='item-card';const image=element30('img',null,t);image.src=g.image||DEFAULT_POSTER_SVG;image.alt=g.name;image.style.cssText='width:100%;height:160px;object-fit:contain;cursor:zoom-in';image.onclick=()=>openImageZoom(image.src);element30('strong',g.name,t);element30('p','$'+g.price+'｜可抵扣 '+g.credit+' 張',t);element30('p',g.description||'',t);if(stage30(p)===3){button30(t,'購買／修改綁物',()=>remainingDialog30(p));}else if(stage30(p)===1&&!isPoolClosedForBuying(p)){const i=number30(t,gameCart33[g.id]||0,0,999);i.oninput=()=>{gameCart33[g.id]=Number(i.value);updateFloatingCart();};}else element30('p','目前暫停購買',t);}if(!grid.children.length)element30('p','本盤目前沒有開放玩法',grid);};
@@ -3465,11 +3490,26 @@ function noteDialog45(p,o,admin){if(admin?sessionRole!=='admin':sessionRole!=='b
 function orderCardsDialog45(p,o,admin){const stage=stage30(p);if(admin?sessionRole!=='admin':sessionRole!=='buyer'||o.phone!==sessionPhone||stage!==3||o.addonConfirmed||o.appendOnly30||!partial45(o))return alert('目前不可修改卡片');const d=dialog30(admin?'老闆｜新增／取消客人卡片':'部分得標｜取消卡片'),main=stage>=3?o.wonItems||[]:o.items||[],extra=stage>=3?o.extraCards25||[]:[],expectedCards=orderSig45(o,stage),fields=[],grid=grid30(d);element30('p','數量調為 0 即取消；已得標的原始紀錄保留。'+(admin?'不重新排單；新卡按剩餘庫存檢查。':'取消後釋出庫存，不能保證取回。'),d);const search=element30('input',null,d);search.placeholder='搜尋卡片名稱／編號';for(const c of p.cards||[]){const m=main.find(i=>String(i.cardId)===String(c.id)),x=extra.find(i=>String(i.cardId)===String(c.id));if(!admin&&!m&&!x)continue;const t=tile30(grid,c,'$'+c.price+'｜總庫存 '+(c.stock??1));element30('label',stage>=3?'主卡／得標卡':'喊單數量',t);const mi=number30(t,Number(m?.qty||0),0,admin?Number(c.stock??1):Number(m?.qty||0));let xi=null;if(stage>=3){element30('label','加購／自選綁卡',t);xi=number30(t,Number(x?.qty||0),0,admin?Number(c.stock??1):Number(x?.qty||0));}fields.push([c,mi,xi,t]);}search.oninput=()=>{const q=search.value.trim().toLowerCase();for(const [c,,,t] of fields)t.hidden=!!q&&!String(c.name+' '+(c.code||'')).toLowerCase().includes(q);};button30(d,'儲存卡片異動',async()=>{const toItems=k=>fields.filter(x=>x[k]&&Number(x[k].value)>0).map(x=>({cardId:x[0].id,qty:Number(x[k].value)}));if(fields.some(x=>[x[1],x[2]].filter(Boolean).some(i=>!Number.isSafeInteger(Number(i.value))||Number(i.value)<0||Number(i.value)>Number(i.max))))return alert('數量錯誤');const paid=!!(o.paidDeposit||o.paidBalance||o.shipped);if(!confirm('確定修改卡片？將重新計算金額及綁卡需求。'+(paid?'\n已付款／寄出，請人工處理退款、補款及物流。':'')))return;if(await postToCloud({action:'orderCards45',poolId:p.id,orderId:o.id,expectedStage:stage,expectedRound:Number(p.round30||0),expectedCards,main:toItems(1),extra:toItems(2),confirmPaid:admin&&paid})){d.close();if(admin)renderAll();else await executeOrderLookup();}});}
 
 
+function renderAdminHotPanel50UI(){
+ const p=getActivePool(), panel=document.getElementById('adminHotPanel50UI');if(!p||!panel)return;
+ const enabled=hotRankEnabled50(p), stage=stage30(p), hot=(p.cards||[]).filter(c=>c.isHot), orders=(appState.ordersByPool[p.id]||[]).length;
+ const get=id=>document.getElementById(id), state=get('adminHotStatus50UI');
+ state.textContent=enabled?'已開啟｜熱卡不計入':'未開啟｜熱卡照常計入';state.style.background=enabled?'#dcfce7':'#f3f4f6';state.style.color=enabled?'#166534':'#374151';
+ get('adminHotPool50UI').textContent='目前設定：'+p.name;
+ get('adminHotDescription50UI').textContent=enabled?'熱門卡仍照原價付款，但不增加金額排單順位；普通卡及原有玩法照常計入。':'目前熱門卡與普通卡都照原規則計入競爭金額。開啟後，熱卡只計售價、不增加金額順位。';
+ get('adminHotExample50UI').textContent=enabled?'$500':'$800';
+ const b=get('hotRankButton50');b.textContent=stage!==1?'🔒 本階段不可修改':enabled?'關閉熱卡不計排單模式':'開啟熱卡不計排單模式';b.disabled=stage!==1;
+ get('adminHotLock50UI').textContent=stage!==1?'目前階段已鎖定規則；需回到允許設定的接單階段才能修改。':orders?'本盤已有 '+orders+' 筆喊單。變更前請先公告；可能影響尚未結算的順位。':'每盤獨立設定，不影響其他盤。第一次結算前可修改。';
+ get('adminHotCount50UI').textContent='已儲存的熱門卡：'+hot.length+' 款';
+ const list=get('adminHotCards50UI');list.replaceChildren();
+ if(!hot.length)list.textContent='尚未標記熱卡。請先在卡片設定勾選並儲存。';
+ for(const c of hot){const chip=document.createElement('span');chip.style.cssText='background:#fff;border:1px solid #e9d5ff;border-radius:8px;padding:5px 8px;max-width:100%;';chip.textContent=[c.code,c.name].filter(Boolean).join(' ')+' ｜ $'+Number(c.price||0);list.append(chip);}
+}
 function hotRankDialog50(){
  const p=getActivePool();if(sessionRole!=='admin'||!p||stage30(p)!==1)return alert('僅老闆可在第一次結算前設定');
  if(pricePending43())return alert('請先儲存或取消卡片暫存');
  const expected=hotRankEnabled50(p),d=dialog30(p.name+'｜熱門卡排單模式');
- const l=element30('label','熱卡不計入有效排單競爭金額 ',d),ck=element30('input',null,l);ck.type='checkbox';ck.checked=expected;
+ const l=element30('label','',d),ck=element30('input',null,l);l.style.cssText='display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #d8b4fe;border-radius:10px;font-weight:800;cursor:pointer';ck.type='checkbox';ck.checked=expected;ck.style.cssText='width:22px;height:22px;flex:none';element30('span','開啟：熱門卡不計入有效排單競爭金額',l);element30('p',expected?'目前已開啟；取消勾選後儲存即可關閉。':'目前未開啟；勾選後儲存即可開啟。',d);
  element30('p','熱卡仍正常付款；一般卡、綁卡及原有玩法照原規則計入。原排單順位、VIP、整彈／整組、先喊不變。',d);
  element30('p','本盤現有熱卡 '+(p.cards||[]).filter(c=>c.isHot).length+' 款。可在卡片設定勾選熱卡並儲存。',d);
  const count=(appState.ordersByPool[p.id]||[]).length;
