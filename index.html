@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.50" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.50 UI6</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.50 UI7</title>
 <style>
 #adminTab-orders .table-wrap:has(#adminOrdersTbody){overflow:visible;max-width:100%;}
 #adminOrdersTbody tr{vertical-align:top;}
@@ -618,7 +618,7 @@
 <header class="topbar">
 <div class="brand">
 <span>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.50 七階段結單版</span>
-<span class="sync-pill">v3.0.50 UI6</span>
+<span class="sync-pill">v3.0.50 UI7</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -681,8 +681,9 @@
 <span class="error-hint" id="phoneError"></span>
 </div>
 <div class="field">
-<label>自訂 4 位數 PIN 碼（查單/改單/撤單/聊天核對用）*</label>
-<input id="buyerPin" inputmode="numeric" maxlength="4" placeholder="請輸入4位數字" type="password"/>
+<label>4 位數 PIN 碼（喊單／查單／改單）*</label>
+<div style="display:flex;gap:8px;align-items:center"><input id="buyerPin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="舊客輸入原 PIN；新客自訂" type="password"/><button type="button" class="btn btn-soft btn-sm" onclick="toggleBuyerPinUI7(this)">顯示</button></div>
+<span style="font-size:.85rem;color:#6b21a8;line-height:1.5">同一手機號碼的所有盤都使用同一個 PIN，並非每次重新設定。忘記 PIN 請私訊老闆核對身分。</span>
 </div>
 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px;">
 <button class="btn btn-soft btn-sm" onclick="saveBuyerProfile()" type="button">💾 儲存 / 更新我的基本資料</button>
@@ -732,10 +733,10 @@
 <button class="btn btn-white" id="btnOpenCheckout" onclick="openCheckoutModal()">✨ 試算明細 / 選購玩法送出</button>
 </div>
 <!-- ==================== 老闆後台畫面 ==================== -->
-<section class="container hidden" id="adminView"><button class="btn btn-soft" onclick="legacyOrders33(true)">舊獨立專區訂單紀錄</button>
+<section class="container hidden" id="adminView"><button class="btn btn-soft" onclick="legacyOrders33(true)">舊獨立專區訂單紀錄</button> <button type="button" class="btn btn-soft" onclick="resetBuyerPinDialogUI7()">🔑 買家 PIN 重設</button>
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.50 UI 3｜清楚版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.50 UI7｜喊單驗證修復)</span>
 <button class="btn btn-soft btn-sm" onclick="switchMainView('buyer')">⬅️ 返回買家前台</button>
 </div>
 <div class="admin-subtabs">
@@ -1125,7 +1126,7 @@
 </div>
 <div class="field">
 <label>4 位數 PIN 碼</label>
-<input id="lookupPin" maxlength="4" placeholder="請輸入下單時的PIN碼" type="password"/>
+<input id="lookupPin" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="請輸入原本的四位 PIN" type="password"/>
 </div>
 <div class="field" style="justify-content:flex-end;">
 <button class="btn btn-purple" onclick="executeOrderLookup()">查詢我的訂單</button>
@@ -1522,13 +1523,13 @@ function saveLocalState(){}
 let cloudWriteQueue=Promise.resolve(),cloudWritePendingCount=0,cloudRevision=null;
 let submitting=false, adminOpening=false, pendingOrderKey=null;
 let sessionToken='',sessionRole='',sessionPhone='',sessionPin='',ready=false;
-async function apiOnce32(body){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok)throw Error(d.error||'操作失敗');return d;}catch(e){if(controller.signal.aborted)throw Error('雲端回應逾時，請先確認資料是否已儲存');throw e;}finally{clearTimeout(timer);}}
+async function apiOnce32(body){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);try{const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.ok){const e=Error(d.error||'操作失敗');e.code=d.code||'';e.serverRejected=true;throw e;}return d;}catch(e){if(controller.signal.aborted)throw Error('雲端回應逾時，請先確認資料是否已儲存');throw e;}finally{clearTimeout(timer);}}
 // Retry only read-only snapshots explicitly rejected before acquiring a lock.
 // Never replay a write after a network failure or timeout.
 const sleep32=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function api(body){if(pricePending43()&&!['priceBatch43','cardSettings44','snapshot','publicSnapshot'].includes(body.action))throw Error('請先儲存或取消待同步的改價');if(['saveConfig','close30'].includes(body.action))body={...body,clientVersion:'3.0.50'};const read=body.action==='snapshot'||body.action==='publicSnapshot';for(let attempt=0;;attempt++){const d=await apiOnce32(body);if(!read||!d.busy||typeof body.ifRevision==='number')return d;if(attempt>=4)throw Error('雲端正在處理其他操作，請稍後重新同步');await sleep32(Math.max(1000,Math.min(8000,Number(d.retryAfterMs)||4000))+Math.random()*1000);}}
 let syncRetryAt32=0,syncBusyCount32=0;
-async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;}
+async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;return d;}
 
 function updateCloudBadge(text) {
   const el = document.getElementById("cloudSyncBadge");
@@ -2239,6 +2240,7 @@ function openCheckoutModal() {
       </table>
     </div>
   `;
+  document.getElementById("checkoutGames33").replaceChildren();
   checkoutFields33=gameFields33(document.getElementById("checkoutGames33"),getActivePool(),cartAddon33(),false,recalcCheckoutValidation,!m.items.length);
   recalcCheckoutValidation();
   openModal("checkoutModal");
@@ -2279,6 +2281,16 @@ function recalcCheckoutValidation() {
   }
 }
 
+function toggleBuyerPinUI7(btn){const i=document.getElementById('buyerPin');i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'顯示':'隱藏';}
+function pinFailureUI7(e){return ['AUTH_INVALID','AUTH_LIMIT','PIN_FORMAT'].includes(e.code)||/驗證失敗|請稍後再試|PIN 格式錯誤/.test(e.message||'');}
+function buyerAuthMessageUI7(e){if(e.code==='AUTH_LIMIT'||e.message==='請稍後再試')return '驗證嘗試過多，請停止重試、等候約15分鐘，或私訊老闆協助。';return '手機號碼或四位 PIN 驗證不成功。舊客所有盤都使用原 PIN；忘記請私訊老闆核對身分後重設，不要換手機重複喊單。';}
+function expiredSessionUI7(e){return e.serverRejected&&(e.code==='SESSION_EXPIRED'||['請登入','請重新登入'].includes(e.message));}
+async function buyerRequestUI7(action,phone,pin,run,onRetry){
+ let token;if(sessionRole==='buyer'&&sessionPhone===phone&&sessionPin===pin&&sessionToken)token=sessionToken;else token=(await authenticate(action,phone,pin)).token;
+ try{return await run(token);}catch(e){if(!expiredSessionUI7(e))throw e;if(onRetry)onRetry();token=(await authenticate(action,phone,pin)).token;return run(token);}
+}
+function resetBuyerPinDialogUI7(){if(sessionRole!=='admin')return;const d=dialog30('買家 PIN 重設');element30('p','先透過原本交易聯絡方式核對買家本人。重設只改登入憑證，所有訂單、金額及付款狀態保留；前次登入會失效。',d);const ph=element30('input',null,d),pin=element30('input',null,d);ph.placeholder='買家原本的10碼手機號碼';ph.type='tel';ph.maxLength=10;pin.placeholder='新四位 PIN（含前導0）';pin.type='password';pin.inputMode='numeric';pin.maxLength=4;const label=element30('label',null,d),ck=element30('input',null,label);ck.type='checkbox';label.append(' 我已確認是此手機帳號的原買家本人');button30(d,'確認重設 PIN',async()=>{const phone=ph.value.trim(),newPin=pin.value.trim();if(!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(newPin)||!ck.checked)return alert('請完整填寫手機、四位新 PIN，並確認買家身分');if(!confirm('確定重設 '+phone.slice(0,4)+'****'+phone.slice(-2)+' 的 PIN？原 PIN 將失效。'))return;await api({action:'resetBuyerPinUI7',token:sessionToken,phone,pin:newPin,identityVerified:true});pin.value='';d.close();cloudRevision=null;alert('已重設 PIN。請以私訊告知本人新 PIN，使用原手機重新登入。');syncFromCloud(true);});}
+
 async function submitOrder() {
  if(submitting)return;
  if(!ready)return alert("請等待雲端盤別載入");
@@ -2302,7 +2314,7 @@ async function submitOrder() {
     return;
   }
   if (!/^\d{4}$/.test(pin)) {
-    alert("請設定 4 位數數字 PIN 碼（查單/改單/撤單用）！");
+    alert("請輸入四位 PIN（舊客使用原 PIN；第一次喊單才自訂）！");
     return;
   }
 
@@ -2349,7 +2361,26 @@ async function submitOrder() {
     bossNote: "",buyerNote45:document.getElementById("buyerNoteCheckout45").value
   };
 
-  const btn=document.getElementById('btnConfirmSubmitOrder');const label=btn.textContent;submitting=true;btn.disabled=true;btn.textContent='送出中，請勿重複點擊…';const signature=JSON.stringify([phone,pool.id,order.items,order.addon,order.buyerNote45]);if(!pendingOrderKey||pendingOrderKey.signature!==signature)pendingOrderKey={signature,id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random()};try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('register',phone,pin);delete order.pin;const ack=await api({action:'addOrder',token:sessionToken,poolId:pool.id,order,requestId:pendingOrderKey.id});if(Number.isFinite(Number(ack.revision)))minAckRevision39=Math.max(minAckRevision39,Number(ack.revision));pendingOrderKey=null;document.getElementById("buyerNoteCheckout45").value="";cartQuantities={};gameCart33={};checkoutFields33=[];closeModal('checkoutModal');cloudRevision=null;try{renderBuyerAll();}catch(e){console.warn(e);}setTimeout(()=>syncFromCloud(false),0);alert('喊單已送出');}catch(e){alert('喊單或同步未完成：'+e.message+'，請先查單確認。');}finally{submitting=false;btn.disabled=false;btn.textContent=label;}
+  const btn=document.getElementById('btnConfirmSubmitOrder'),label=btn.textContent;
+  const signature=JSON.stringify([phone,pool.id,order.items.map(i=>[String(i.cardId),i.qty]).sort(),order.addon,order.buyerNote45]);
+  if(pendingOrderKey?.uncertain&&pendingOrderKey.signature!==signature){alert('上一次送出的結果尚未確認，請先查單核對，避免不同購物車造成重複喊單。若已確認上次結果，可重新開啟網頁後再喊單。');return;}
+  if(!pendingOrderKey||pendingOrderKey.signature!==signature)pendingOrderKey={signature,id:globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random(),uncertain:false};
+  const request=pendingOrderKey;let phase='auth';submitting=true;btn.disabled=true;btn.textContent='正在驗證手機與 PIN…';
+  try{
+    delete order.pin;
+    const ack=await buyerRequestUI7('register',phone,pin,async token=>{phase='write';btn.textContent='送出中，請勿重複點擊…';return api({action:'addOrder',token,poolId:pool.id,order,requestId:request.id});},()=>{phase='auth';btn.textContent='登入已過期，重新驗證中…';});
+    if(Number.isFinite(Number(ack.revision)))minAckRevision39=Math.max(minAckRevision39,Number(ack.revision));
+    pendingOrderKey=null;document.getElementById('buyerNoteCheckout45').value='';cartQuantities={};gameCart33={};checkoutFields33=[];closeModal('checkoutModal');cloudRevision=null;
+    try{renderBuyerAll();}catch(e){console.warn(e);}setTimeout(()=>syncFromCloud(false),0);alert('喊單已送出！請至查單確認合併後的明細。');
+  }catch(e){
+    if(phase==='write'&&(!e.serverRejected||e.code==='WRITE_UNCERTAIN'))request.uncertain=true;
+    if(e.code==='ORDER_ALREADY_CANCELLED'){pendingOrderKey=null;alert(e.message);return;}
+    if(phase==='auth'){
+      if(pinFailureUI7(e)){for(const [g,i] of checkoutFields33)gameCart33[g.id]=Number(i.value||0);closeModal('checkoutModal');alert((request.uncertain?'前一次喊單結果尚未確認。':'本次尚未送出訂單。')+'\n'+buyerAuthMessageUI7(e)+'\n已保留卡片及玩法，修正 PIN 後再開啟結帳。');document.getElementById('buyerPin').scrollIntoView({block:'center'});document.getElementById('buyerPin').focus();}
+      else alert('登入未完成，'+(request.uncertain?'先前喊單結果仍須確認。':'本次尚未送出訂單。')+' '+e.message);
+    }else if(request.uncertain)alert('尚未收到喊單確認。請勿修改選購內容或重新整理；可使用同一購物車再按送出，系統會沿用同一請求編號防止重複。也可先查單核對。');
+    else alert('本次喊單未完成：'+e.message+'。請依提示修正，若有疑問請先查單。');
+  }finally{submitting=false;btn.disabled=false;btn.textContent=label;}
 
 }
 
@@ -3418,8 +3449,8 @@ function price35(p,o,id){const g=games33(p).find(x=>x.id===id);return Number(o?.
 function cost35(p,a,o){return games33(p).reduce((n,g)=>n+gameQty33(a,g.id)*price35(p,o,g.id),0);}
 function changeText35(p,o){const c=o.change29;if(!c)return '';const before={prices35:c.beforePrices||{}},after={prices35:c.afterPrices||{}};return games33(p).map(g=>[g,gameQty33(c.before,g.id),gameQty33(c.after,g.id),price35(p,before,g.id),price35(p,after,g.id)]).filter(([g,a,b,x,y])=>a!==b||x!==y).map(([g,a,b,x,y])=>g.name+'：'+a+' 份 × $'+x+' → '+b+' 份 × $'+y).join('｜')+'｜總額 $'+c.beforeTotal+' → $'+c.afterTotal;}
 let lookupSeq35=0,lookupData35=null;
-executeOrderLookup=async function(){const phone=document.getElementById('lookupPhone').value.trim(),pin=document.getElementById('lookupPin').value.trim(),area=document.getElementById('lookupResultsArea'),seq=++lookupSeq35;lookupData35=null;document.getElementById('buyerPoolReceipts').replaceChildren();area.textContent='正在向雲端查詢個人訂單…';if(!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin)){area.textContent='請輸入 10 碼手機號碼與 4 位 PIN';return;}try{if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)await authenticate('buyerLogin',phone,pin);const token=sessionToken;const data=await api({action:'myOrders35',token});if(seq!==lookupSeq35||token!==sessionToken)return;const imageMap=new Map(ARCHIVE_CARDS_307.map(c=>[c.code,c.image]));for(const p of data.pools||[])for(const c of p.cards||[])if(!c.image)c.image=ACTIVITY_IMAGE_MAP_311[String(c.code||'').trim().toUpperCase()]||imageMap.get(c.code)||'';lookupData35={...data,token};renderLookupResults(phone,pin); // load shared inventory separately, never suppress private results
-fetchCloudSnapshot().then(d=>{if(token===sessionToken)applyCloudSnapshot(d);}).catch(e=>console.warn('共用庫存同步待確認',e));}catch(e){if(seq===lookupSeq35)area.textContent='查單未完成：'+e.message+'（不代表沒有訂單，請重新查詢）';}};
+executeOrderLookup=async function(){const phone=document.getElementById('lookupPhone').value.trim(),pin=document.getElementById('lookupPin').value.trim(),area=document.getElementById('lookupResultsArea'),seq=++lookupSeq35;lookupData35=null;document.getElementById('buyerPoolReceipts').replaceChildren();area.textContent='正在向雲端查詢個人訂單…';if(!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin)){area.textContent='請輸入 10 碼手機號碼與 4 位 PIN';return;}try{let token;const data=await buyerRequestUI7('buyerLogin',phone,pin,t=>{token=t;return api({action:'myOrders35',token:t});});if(seq!==lookupSeq35||token!==sessionToken)return;const imageMap=new Map(ARCHIVE_CARDS_307.map(c=>[c.code,c.image]));for(const p of data.pools||[])for(const c of p.cards||[])if(!c.image)c.image=ACTIVITY_IMAGE_MAP_311[String(c.code||'').trim().toUpperCase()]||imageMap.get(c.code)||'';lookupData35={...data,token};renderLookupResults(phone,pin); // load shared inventory separately, never suppress private results
+fetchCloudSnapshot().then(d=>{if(token===sessionToken)applyCloudSnapshot(d);}).catch(e=>console.warn('共用庫存同步待確認',e));}catch(e){if(seq===lookupSeq35)area.textContent=pinFailureUI7(e)?buyerAuthMessageUI7(e):'查單未完成：'+e.message+'（不代表沒有訂單，請重新查詢）';}};
 renderLookupResults=function(phone,pin){const area=document.getElementById('lookupResultsArea'),receipts=document.getElementById('buyerPoolReceipts');if(sessionRole!=='buyer'||sessionPhone!==phone||sessionPin!==pin)return;const d=lookupData35;if(!d||d.token!==sessionToken)return; // use newer authoritative snapshot only when available
 const newer=cloudRevision!==null&&cloudRevision>Number(d.revision);const pools=newer?appState.pools:d.pools,groups=newer?appState.ordersByPool:d.ordersByPool;area.replaceChildren();receipts.replaceChildren();let found=0;for(const p of pools){const os=(groups[p.id]||[]).filter(o=>o.phone===phone&&!o.cancelledAt);if(!os.length)continue;found+=os.length;const box=element30('section',null,area);box.className='order-card-box';element30('h3',p.name+'｜'+stageNames30[stage30(p)],box);button30(receipts,p.name+'｜查看收據',()=>showPoolReceipt(p,os,false));for(const o of os){const section=element30('section',null,box);section.className='order-card-box';element30('strong','單號 '+o.id,section);element30('p','買家名稱：'+(o.alias||o.socialName||o.nickname||'匿名買家')+'｜聯絡平台：'+(o.platform||'未填寫'),section);button30(section,'補填／修改買家資料',()=>buyerProfileDialog42(p,o));element30('p','我的備註：'+(o.buyerNote45||'未填寫'),section).style.whiteSpace='pre-wrap';button30(section,'新增／修改給老闆的備註',()=>noteDialog45(p,o,false));moneyPairDOMUI4(section,p,o);element30('p','訂金 '+(o.paidDeposit?'已付':'未付')+'｜尾款 '+(o.paidBalance?'已付':'未付')+'｜'+(o.shipped?'已寄出':'未寄出'),section);if(showPriceChange38(p,o)){const c=o.cardPriceChange37;element30('p','卡片改價：'+c.name+'｜'+c.details.map(i=>(i.name?i.name+' ':'')+'×'+i.qty+' $'+i.before+' → $'+i.after).join('、')+'｜總額 $'+c.beforeTotal+' → $'+c.afterTotal,section).style.cssText='color:#b91c1c;font-weight:bold';if(o.paidReference37)element30('p','付款金額為標記估算；實際補款或退款請與老闆核對。',section);}try{const stage=stage30(p);element30('p',statsText28(o,p),section).style.whiteSpace='pre-line';const items=stage>=3?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[];for(const i of items)element30('p',(stage>=3?'✓ ':'')+(i.name||i.code||i.cardId)+' ×'+i.qty+'｜$'+Number(i.price||0)*Number(i.qty)+hotRankCardLabel50(p,i),section);if(stage>=3){const lost=(o.items||[]).map(i=>({...i,qty:Number(i.qty)-(o.firstAwards45||o.wonItems||[]).filter(w=>String(w.cardId)===String(i.cardId)).reduce((n,w)=>n+Number(w.qty),0)})).filter(i=>i.qty>0);for(const i of lost)element30('p','未得標：'+(i.name||i.code)+' ×'+i.qty+'（不計費）',section).style.color='#b91c1c';}button30(section,'查看選購卡圖',()=>cardsDialog30(p,o));if(stage===1&&!isPoolClosedForBuying(p)){button30(section,'新增卡片／修改數量',()=>editItemsDialog30(p,o));button30(section,'取消訂單',()=>buyerCancelOrder(o.id,p.id),false,'btn btn-danger');}if(stage===3){button30(section,(o.addonConfirmed||o.appendOnly30)?'加購剩餘卡片（不可減少）':(partial45(o)?'最後修改／選擇綁物':'新增卡片／選擇綁物'),()=>remainingDialog30(p,o));if(!o.addonConfirmed&&!o.appendOnly30&&partial45(o)&&!o.paidDeposit&&!o.paidBalance&&!o.shipped)button30(section,'部分得標｜取消已選卡片',()=>orderCardsDialog45(p,o,false));}if(o.bossNote)element30('p','老闆備註：'+o.bossNote,section);if(o.change29&&stage>=3)element30('p',changeText35(p,o),section).style.cssText='color:#b91c1c;font-weight:bold';if(o.amountChange30&&stage>=3)element30('p','金額修改 $'+o.amountChange30.before+' → $'+o.amountChange30.after,section).style.color='#b91c1c';if(stage===5&&!o.final30)for(const [a,t] of [['accept30','同意／確定最終訂單'],['reject30','不同意，取消整筆訂單']])button30(section,t,async()=>{if(a==='accept30')return submitFinalUI5(p,o);if(confirm('確定取消整筆訂單？所有卡片與玩法均取消，無法復原。')&&await postToCloud({action:a,poolId:p.id,orderId:o.id,round:p.round30||1}))await executeOrderLookup();},false,a==='reject30'?'btn btn-danger':'btn btn-purple');if(stage>=3){element30('p','第一次確認：'+(o.addonConfirmed===true?'已確認':'未確認'),section);const status=element30('p','最終確認：'+finalLabelUI5(p,o),section);status.style.fontWeight='bold';status.style.color=o.final30===true||stage===7?'#15803d':'#b45309';}}catch(e){element30('p','本筆部分明細顯示異常，可重新查詢或聯絡老闆：'+e.message,section);}}}if(!found)area.textContent='查無此帳號的有效訂單紀錄。';button30(area,'舊獨立專區訂單紀錄',()=>legacyOrders33(false));};
 adminAddon29=function(id){const p=getActivePool(),o=byId30(p,id);if(stage30(p)!==4||!o)return alert('請先進入老闆確認階段');const d=dialog30('修改個別客人玩法數量／單價'),fields=[],prices={};for(const g of games33(p)){const q=gameQty33(o.addon,g.id);if(!q&&!g.enabled)continue;const t=element30('section',null,d);element30('strong',g.name+'｜本盤原價 $'+g.price,t);element30('label','數量',t);const i=number30(t,q,0,g.enabled?999:q);element30('label','個人單價',t);const v=number30(t,price35(p,o,g.id),0,10000000);fields.push([g,i,v]);}const sum=element30('p','',d),base=Number(o.totalAmount)-cost35(p,o.addon,o);function update(){sum.textContent='原金額 $'+o.totalAmount+' → $'+Math.max(0,base+fields.reduce((n,[g,i,v])=>n+Number(i.value)*Number(v.value),0));}for(const [g,i,v] of fields){i.oninput=update;v.oninput=update;}update();button30(d,'儲存修改',async()=>{for(const [g,i,v] of fields){if(!Number.isSafeInteger(Number(v.value))||Number(v.value)<0)return alert('單價錯誤');prices[g.id]=Number(v.value);}if(confirm(sum.textContent+'，確定修改？')&&await postToCloud({action:'adminAddon30',poolId:p.id,orderId:id,addon:packGames33(fields.map(([g,i])=>[g,Number(i.value)])),prices35:prices})){d.close();renderAll();}});};
