@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.52" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI14</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI15</title>
 <style>
 #adminTab-orders .table-wrap:has(#adminOrdersTbody){overflow:visible;max-width:100%;}
 #adminOrdersTbody tr{vertical-align:top;}
@@ -706,6 +706,9 @@
  .topbar:not([data-menu-open]) .topbar-menu-ui12{display:none}
 }
 </style>
+<style>
+.accounts-stats-ui15{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}.accounts-stats-ui15>div{padding:12px 5px;border:1px solid var(--purple-100);border-radius:12px;background:var(--purple-50);text-align:center}.accounts-stats-ui15 small{display:block;color:var(--text-muted);font-size:.78rem}.accounts-stats-ui15 strong{display:block;font-size:1.5rem;color:var(--purple-700);margin-top:4px}.accounts-controls-ui15{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.accounts-controls-ui15 input,.accounts-controls-ui15 select{border:1px solid #d4b7ed;border-radius:10px;padding:10px;background:#fff;min-width:0;color:#452070}.accounts-controls-ui15 input{flex:1 1 210px}.accounts-controls-ui15 select{flex:1 1 155px}.accounts-hint-ui15{font-size:.85rem;color:var(--text-muted);line-height:1.5;margin:6px 0}.accounts-list-ui15{display:grid;gap:10px}.accounts-row-ui15{border:1px solid #e2c9ed;border-radius:12px;background:#fff;padding:12px;min-width:0}.accounts-row-head-ui15{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.accounts-row-head-ui15 strong{font-size:1.05rem;display:block;overflow-wrap:anywhere}.accounts-row-head-ui15 small,.accounts-row-ui15>small{display:block;line-height:1.4;color:var(--text-muted);overflow-wrap:anywhere}.accounts-badge-ui15{padding:4px 8px;background:#f3f4f6;color:#475569;border-radius:99px;font-size:.76rem;white-space:nowrap}.accounts-badge-ui15.ordered{background:#dcfce7;color:#166534}.accounts-row-ui15>button{margin-top:8px}.accounts-pager-ui15{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0;font-size:.85rem}.accounts-pager-ui15 button:disabled{opacity:.45}
+</style>
 </head>
 <body class="ms46-gate">
 <section id="ms46Gate" class="container" style="max-width:760px;margin:35px auto;padding:16px;"><div class="panel" id="ms46GateContent"></div></section>
@@ -716,7 +719,7 @@
 </button>
 <div id="topbarMenuUI12" class="topbar-menu-ui12">
 <div class="topbar-meta-ui12">
-<span class="sync-pill">v3.0.52 UI14</span>
+<span class="sync-pill">v3.0.52 UI15</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -833,7 +836,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI14｜整合版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI15｜整合版)</span>
 
 </div>
 <div class="admin-menu-bar"><button type="button" class="btn btn-soft" onclick="adminHomeUI7()">返回老闆選單</button><strong id="adminModeTitleUI7">修改盤別</strong></div><div class="admin-subtabs">
@@ -1008,7 +1011,7 @@
 <div class="card-grid" id="baseCardsTbody"></div>
 </div>
 <!-- Subtab 5: 紅字名單 & 老闆資訊 & GAS -->
-<div class="hidden" id="adminTab-vip"><button type="button" class="btn btn-soft" id="resetPinUI7" onclick="resetBuyerPinDialogUI7()">🔑 買家 PIN 重設</button>
+<div class="hidden" id="adminTab-vip"><button type="button" class="btn btn-soft" id="resetPinUI7" onclick="resetBuyerPinDialogUI7()">🔑 買家 PIN 重設</button> <button type="button" class="btn btn-soft" id="buyerAccountsButtonUI15" onclick="openBuyerAccountsUI15()">👥 買家帳號管理</button>
 <div class="special-list-grid">
 <div style="background:#fff1f2; padding:14px; border-radius:16px; border:1.5px solid #fecdd3;">
 <h4 style="margin:0 0 8px 0; color:var(--red-vip);">❤️ 紅字無條件優先名單（併主 / 副併主 / 指定人員）</h4>
@@ -2359,7 +2362,20 @@ async function buyerRequestUI7(action,phone,pin,run,onRetry){
  let token;if(sessionRole==='buyer'&&sessionPhone===phone&&sessionPin===pin&&sessionToken)token=sessionToken;else token=(await authenticate(action,phone,pin)).token;
  try{return await run(token);}catch(e){if(!expiredSessionUI7(e))throw e;if(onRetry)onRetry();token=(await authenticate(action,phone,pin)).token;return run(token);}
 }
-function resetBuyerPinDialogUI7(){if(sessionRole!=='admin'||appState.helper48||appState.master48)return alert('僅老闆本人可重設買家 PIN');const d=dialog30('買家 PIN 重設');element30('p','先透過原本交易聯絡方式核對買家本人。重設只改登入憑證，所有訂單、金額及付款狀態保留；前次登入會失效。',d);const ph=element30('input',null,d),pin=element30('input',null,d);ph.placeholder='買家原本的10碼手機號碼';ph.type='tel';ph.maxLength=10;pin.placeholder='新四位 PIN（含前導0）';pin.type='password';pin.inputMode='numeric';pin.maxLength=4;const label=element30('label',null,d),ck=element30('input',null,label);ck.type='checkbox';label.append(' 我已確認是此手機帳號的原買家本人');button30(d,'確認重設 PIN',async()=>{const phone=ph.value.trim(),newPin=pin.value.trim();if(!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(newPin)||!ck.checked)return alert('請完整填寫手機、四位新 PIN，並確認買家身分');if(!confirm('確定重設 '+phone.slice(0,4)+'****'+phone.slice(-2)+' 的 PIN？原 PIN 將失效。'))return;await api({action:'resetBuyerPinUI7',token:sessionToken,phone,pin:newPin,identityVerified:true});pin.value='';d.close();cloudRevision=null;alert('已重設 PIN。請以私訊告知本人新 PIN，使用原手機重新登入。');syncFromCloud(true);});}
+function resetBuyerPinDialogUI7(selectedPhone='',parent=document.body){
+ if(sessionRole!=='admin'||appState.helper48||appState.master48)return alert('僅老闆本人可重設買家 PIN');
+ const token=sessionToken,seller=sellerId48,d=dialog30('買家 PIN 重設',parent);
+ element30('p','請先使用可信的原帳號聯絡方式核對買家本人；僅知道手機號碼並不代表已核對身分。重設只改登入憑證，訂單與付款狀態保留；前次登入會失效。',d);
+ const ph=element30('input',null,d),pin=element30('input',null,d);ph.placeholder='買家原本的10碼手機號碼';ph.type='tel';ph.maxLength=10;ph.value=selectedPhone;ph.readOnly=!!selectedPhone;
+ pin.placeholder='新四位 PIN（含前導0）';pin.type='password';pin.inputMode='numeric';pin.maxLength=4;pin.autocomplete='new-password';
+ const label=element30('label',null,d),ck=element30('input',null,label);ck.type='checkbox';label.append(' 我已確認是此手機帳號的原買家本人');
+ button30(d,'確認重設 PIN',async()=>{if(token!==sessionToken||seller!==sellerId48||sessionRole!=='admin'||appState.helper48||appState.master48)return alert('登入狀態已變更，請重新登入');
+ const phone=ph.value.trim(),newPin=pin.value.trim();if(!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(newPin)||!ck.checked)return alert('請完整填寫手機、四位新 PIN，並確認買家身分');
+ if(!confirm('確定重設 '+phone.slice(0,4)+'****'+phone.slice(-2)+' 的 PIN？原 PIN 將失效。'))return;
+ await api({action:'resetBuyerPinUI7',token,phone,pin:newPin,identityVerified:true});pin.value='';d.close();cloudRevision=null;
+ if(token===sessionToken&&seller===sellerId48){alert('已重設 PIN。請以私訊告知本人新 PIN，使用原手機重新登入。');if(parent===document.body)syncFromCloud(true);}
+ });
+}
 
 async function submitOrder() {
  if(submitting)return;
@@ -3455,7 +3471,7 @@ function cardQty30(p,c){return poolOrders30(p).reduce((n,o)=>n+(stage30(p)>=3?(o
 function remaining30(p,c){return Math.max(0,Number(c.stock??1)-cardQty30(p,c));}
 function element30(tag,text,parent){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e;}
 function button30(parent,text,fn,disabled=false,cls='btn btn-soft btn-sm'){const b=element30('button',text,parent);b.type='button';b.className=cls;b.disabled=disabled;b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){alert(e.message);}finally{if(b.isConnected)b.disabled=disabled;}};return b;}
-function dialog30(title){const d=element30('dialog',null,document.body);d.style.cssText='width:min(900px,94vw);max-height:85vh;overflow:auto;border:1px solid #d8b4fe;border-radius:14px;padding:16px;color:#452070;background:white';element30('h3',title,d);button30(d,'關閉',()=>d.close());d.onclose=()=>d.remove();d.showModal();return d;}
+function dialog30(title,parent=document.body){const d=element30('dialog',null,parent);d.style.cssText='width:min(900px,94vw);max-height:85vh;overflow:auto;border:1px solid #d8b4fe;border-radius:14px;padding:16px;color:#452070;background:white';element30('h3',title,d);button30(d,'關閉',()=>d.close());d.onclose=()=>d.remove();d.showModal();return d;}
 function grid30(parent){const g=element30('div',null,parent);g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0';return g;}
 function tile30(g,c,label){const t=element30('div',null,g);t.style.cssText='border:1px solid #ddd;border-radius:10px;padding:8px;min-width:0';const im=element30('img',null,t);im.src=c.image||DEFAULT_POSTER_SVG;im.alt=c.name||'卡圖';im.loading='lazy';im.style.cssText='width:100%;height:145px;object-fit:contain;cursor:zoom-in';im.onclick=()=>openImageZoom(im.src);element30('strong',(c.code||'')+' '+(c.name||''),t);element30('div',label,t);return t;}
 function number30(parent,value,min,max){const i=element30('input',null,parent);i.type='number';i.min=min;i.max=max;i.step=1;i.value=value;i.style.width='62px';for(const [label,delta] of [['−',-1],['＋',1]])button30(parent,label,()=>{i.value=Math.max(Number(i.min),Math.min(Number(i.max),Number(i.value||0)+delta));i.dispatchEvent(new Event('input'));});return i;}
@@ -3661,7 +3677,7 @@ function gateTile46(p,t,d,fn){const b=element30('button',null,p);b.className='ms
 function home46Legacy(){const x=gate46('🌷 秘密偶像公主排拆平台','請選擇您要進入的區域');gateTile46(x,'🛍️ 客人區','選擇老闆、填寫基本資料、選盤、喊單及查單',()=>sellerGate46('customer'));gateTile46(x,'👑 老闆區','選擇老闆、輸入密碼、進入專屬後台',()=>sellerGate46('admin'));}
 function sellerGate46Legacy(a){const x=gate46('選擇老闆',a==='customer'?'請選擇欲購買的賣場':'請選擇您要管理的賣場',home46);for(const s of SELLERS46)gateTile46(x,s.logo+' '+s.name,'進入'+(a==='customer'?'賣場':'後台'),()=>location.href=pageUrl46(s.id,a));}
 function poolGate46(){if(!ready){alert('尚未完成雲端同步，請按立即同步後再試');return;}const x=gate46('🎀 '+seller46.name+'｜選擇盤別',appState.pools.some(p=>p.id!=='empty48'&&!p.draft48)?'請選擇欲查看的盤別':'目前尚無公開盤別',()=>{document.body.classList.remove('ms46-gate');});gateTile46(x,'🔎 查詢我的訂單','僅顯示 '+seller46.name+' 的各盤訂單',()=>{lookupReturn51=true;document.body.classList.remove('ms46-gate');openLookupModal();});for(const p of appState.pools.filter(p=>p.id!=='empty48'&&!p.draft48))gradientTileUI10(gateTile46(x,p.name,p.failed?'已流團':p.settled?'已成單':p.locked?'已鎖定／查看':'查看盤別與卡片',()=>{document.body.classList.remove('ms46-gate','ms46-profile');changeActivePool(p.id);window.scrollTo(0,0);}),p.gradientUI10||sellerGradientUI10());}
-function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI14';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI14｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const next=button30(panel,'下一步：選擇盤別 →',()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('請填寫社群名稱、10 碼手機號碼及 4 位 PIN');rememberProfile46();poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();}}
+function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI15';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI15｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const next=button30(panel,'下一步：選擇盤別 →',()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('請填寫社群名稱、10 碼手機號碼及 4 位 PIN');rememberProfile46();poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();}}
 window.addEventListener('beforeunload',e=>{if(pricePending43()||cloudWritePendingCount||submitting||poolCardDeleteBusy||deleteBatch.length){e.preventDefault();e.returnValue='';}});
 
 // V48 management portal and original V46 integration.
@@ -3737,7 +3753,7 @@ async function platformPanel48(view='home',target=''){
 }
 function blackEditor48(parent,list,onSave){const phone=field48(parent,'手機號碼（建議填寫）','tel'),name=field48(parent,'社群使用者名稱'),reason=field48(parent,'原因（僅管理員可見）'),until=field48(parent,'到期日期（留白為永久）','date');button30(parent,'＋ 加入黑名單',()=>call48(async()=>{if(!phone.value.trim()&&!name.value.trim())return alert('至少填寫手機或社群名稱');await onSave([...list,{phone:phone.value.trim(),name:name.value.trim(),reason:reason.value.trim(),until:until.value?new Date(until.value+'T23:59:59+08:00').getTime():0}]);}));list.forEach((a,i)=>{const row=element30('div',null,parent);element30('span',[a.phone,a.name,a.reason,a.until?new Date(a.until).toLocaleDateString():'永久'].filter(Boolean).join('｜'),row);button30(row,'解除',()=>call48(()=>onSave(list.filter((_,j)=>j!==i))));});}
 let blackPoolUI7='';let vip48Old=renderVipAndContactSection;renderVipAndContactSection=function(){vip48Old();const el=document.getElementById('adminTab-vip');if(!el||sessionRole!=='admin'||el.classList.contains('hidden'))return;let b=document.getElementById('black48');if(b?.contains(document.activeElement))return;if(b)b.remove();b=box48(el,'🖤 全盤及單盤黑名單');b.id='black48';for(const scope of ['all','pool']){let p=(appState.pools||[]).find(x=>x.id===blackPoolUI7)||getActivePool();const box=box48(b,scope==='all'?'全盤黑名單':'單盤黑名單');if(scope==='pool'){const sel=element30('select',null,box);for(const pp of appState.pools||[]){const op=element30('option',pp.name,sel);op.value=pp.id;}sel.value=p?.id||'';sel.onchange=()=>{blackPoolUI7=sel.value;b.remove();renderVipAndContactSection();};}const list=scope==='all'?appState.blacklist48||[]:p?.blacklist48||[];blackEditor48(box,list,next=>postToCloud({action:'blacklist48',scope,poolId:p?.id,expected:list,list:next}));}};
-const switch48Old=switchAdminTab;switchAdminTab=function(t,b){switch48Old(t,b);if(t==='vip'){document.getElementById('resetPinUI7').hidden=!!(appState.helper48||appState.master48);renderVipAndContactSection();}if(t==='contact'){helperPanel48();ownerThemePanelUI7();}};
+const switch48Old=switchAdminTab;switchAdminTab=function(t,b){switch48Old(t,b);if(t==='vip'){document.getElementById('resetPinUI7').hidden=!!(appState.helper48||appState.master48);document.getElementById('buyerAccountsButtonUI15').hidden=!buyerAccountsAllowedUI15();renderVipAndContactSection();}if(t==='contact'){helperPanel48();ownerThemePanelUI7();}};
 
 let adminModeUI7='edit';
 function adminModeBlockedUI7(){if(pricePending43()||deleteBatch.length||poolCardDeleteBusy||cloudWritePendingCount||refreshPending39){alert('請先儲存或取消待同步的變更，再切換功能');return true;}return false;}
@@ -3747,6 +3763,58 @@ function adminHomeUI7(){
  gateTile46(x,'📋 修改盤別','卡片、價格、訂單與結算',()=>openAdminModeUI7('edit'));
  if(!appState.helper48)gateTile46(x,'＋ 新增盤','剩餘開盤額度：'+(sellerId48==='xiaga'?'無限':Number(appState.credits48||0)+' 次')+'｜先建立草稿，正式開盤才扣額度',()=>openingWizardUI9());
  gateTile46(x,'⚙️ 賣場設定','總規則、主題顏色、聯絡資訊及特殊人員',()=>openAdminModeUI7('settings'));
+ if(buyerAccountsAllowedUI15())gateTile46(x,'👥 買家帳號管理','已註冊買家、下單紀錄及 PIN 重設',()=>openBuyerAccountsUI15());
+}
+function buyerAccountsAllowedUI15(){return sessionRole==='admin'&&!!sessionToken&&!appState.helper48&&!appState.master48;}
+function openBuyerAccountsUI15(){
+ if(!buyerAccountsAllowedUI15())return alert('僅本賣場老闆本人可查看買家帳號');
+ if(adminModeBlockedUI7())return;
+ const token=sessionToken,seller=sellerId48,x=gate46('👥 '+seller46.name+'｜買家帳號管理','僅顯示本賣場已註冊的帳號。',()=>adminHomeUI7());
+ const stats=element30('div',null,x);stats.className='accounts-stats-ui15';
+ const statNodes=[];for(const label of ['已註冊','曾下單','無下單紀錄']){const cell=element30('div',null,stats);element30('small',label,cell);statNodes.push(element30('strong','—',cell));}
+ const controls=element30('form',null,x);controls.className='accounts-controls-ui15';
+ const q=element30('input',null,controls);q.type='search';q.placeholder='搜尋手機號碼／暱稱';q.setAttribute('aria-label','搜尋手機號碼或暱稱');q.maxLength=100;
+ const status=element30('select',null,controls);status.setAttribute('aria-label','下單狀態');for(const [v,t] of [['all','全部買家'],['ordered','曾下單'],['never','從未下單（無紀錄）']]){const o=element30('option',t,status);o.value=v;}status.value='all';
+ const find=element30('button','搜尋',controls);find.type='submit';find.className='btn btn-purple';
+ const refresh=element30('button','重新整理',controls);refresh.type='button';refresh.className='btn btn-soft';refresh.onclick=()=>load(loadedSearch===q.value.trim()&&loadedFilter===status.value?loadedOffset:0);
+ element30('p','訂單數含已取消、封存及舊獨立商品紀錄。未填暱稱的帳號僅顯示手機號碼；列表不提供原 PIN。',x).className='accounts-hint-ui15';
+ const result=element30('p','',x);result.setAttribute('aria-live','polite');
+ const list=element30('div',null,x);list.className='accounts-list-ui15';
+ const pager=element30('div',null,x);pager.className='accounts-pager-ui15';
+ const prev=element30('button','上一頁',pager);prev.type='button';prev.className='btn btn-soft btn-sm';prev.disabled=true;prev.onclick=()=>load(loadedOffset-pageLimit,loadedSearch,loadedFilter);
+ const page=element30('span','—',pager);
+ const next=element30('button','下一頁',pager);next.type='button';next.className='btn btn-soft btn-sm';next.disabled=true;next.onclick=()=>load(loadedOffset+pageLimit,loadedSearch,loadedFilter);
+ let seq=0,loadedOffset=0,pageLimit=50,loadedSearch='',loadedFilter='all',total=0;
+ const stillOpen=()=>x.isConnected&&token===sessionToken&&seller===sellerId48&&buyerAccountsAllowedUI15();
+ function renderRow(a){
+  const card=element30('article',null,list);card.className='accounts-row-ui15';
+  const row=element30('div',null,card);row.className='accounts-row-head-ui15';
+  const ident=element30('div',null,row);element30('strong',a.phone,ident);
+  const name=[a.socialName,a.nickname].filter((v,i,z)=>v&&z.indexOf(v)===i).join('／');if(name||a.platform)element30('small',[name,a.platform].filter(Boolean).join('｜'),ident);
+  const badge=element30('span',a.orderCount?'曾下單':'無下單紀錄',row);badge.className='accounts-badge-ui15'+(a.orderCount?' ordered':'');
+  const detail=element30('p','訂單 '+a.orderCount+' 筆｜現存未取消 '+a.activeCount+'｜已取消 '+a.cancelledCount+'｜歷史 '+a.historyCount,card);detail.className='accounts-hint-ui15';
+  if(a.lastOrderAt){const t=new Date(a.lastOrderAt);if(Number.isFinite(t.getTime()))element30('small','最近下單：'+t.toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}),card);}
+  button30(card,'重設 PIN',()=>{if(stillOpen())resetBuyerPinDialogUI7(a.phone,x);},false,'btn btn-soft btn-sm');
+ }
+ async function load(offset=0,search=q.value.trim(),filter=status.value){
+  if(!stillOpen())return;const request=++seq;list.replaceChildren();result.textContent='正在查詢帳號…';find.disabled=refresh.disabled=prev.disabled=next.disabled=true;
+  try{
+   const d=await api({action:'buyerAccountsUI15',token,search,filter,offset:Math.max(0,offset)});
+   if(request!==seq||!stillOpen())return;
+   loadedOffset=d.offset;pageLimit=d.limit;loadedSearch=search;loadedFilter=filter;total=d.total;
+   statNodes[0].textContent=d.summary.registered;statNodes[1].textContent=d.summary.ordered;statNodes[2].textContent=d.summary.never;
+   const warning=d.issues?'｜有 '+d.issues+' 筆資料格式異常，無紀錄不代表確認從未下單':'';
+   result.textContent='符合條件 '+total+' 人'+warning;
+   for(const a of d.entries)renderRow(a);if(!d.entries.length)element30('p','沒有符合條件的已註冊帳號。',list);
+   page.textContent='第 '+(Math.floor(loadedOffset/pageLimit)+1)+' / '+Math.max(1,Math.ceil(total/pageLimit))+' 頁';
+   prev.disabled=loadedOffset===0;next.disabled=loadedOffset+pageLimit>=total;
+  }catch(e){
+   if(request!==seq||!stillOpen())return;result.textContent=/不支援的操作/.test(e.message)?'請先更新 GAS 至 UI15。':'讀取未完成：'+e.message;page.textContent='—';statNodes.forEach(n=>n.textContent='—');
+  }finally{if(request===seq&&stillOpen()){find.disabled=refresh.disabled=false;}}
+ }
+ controls.onsubmit=e=>{e.preventDefault();load(0);};status.onchange=()=>load(0);
+ // Refresh and search do not persist buyer data; leaving this gate removes the entire account page.
+ load(0);window.scrollTo({top:0,behavior:'instant'});
 }
 function openAdminModeUI7(mode){
  if(sessionRole!=='admin'||adminModeBlockedUI7())return;
