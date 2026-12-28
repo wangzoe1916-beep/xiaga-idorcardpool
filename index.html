@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.52" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI17</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI19</title>
 <style>
 #adminTab-orders .table-wrap:has(#adminOrdersTbody){overflow:visible;max-width:100%;}
 #adminOrdersTbody tr{vertical-align:top;}
@@ -725,7 +725,7 @@
 </button>
 <div id="topbarMenuUI12" class="topbar-menu-ui12">
 <div class="topbar-meta-ui12">
-<span class="sync-pill">v3.0.52 UI17</span>
+<span class="sync-pill">v3.0.52 UI19</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -842,7 +842,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI17｜整合版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI19｜整合版)</span>
 
 </div>
 <div class="admin-menu-bar"><button type="button" class="btn btn-soft" onclick="adminHomeUI7()">返回老闆選單</button><strong id="adminModeTitleUI7">修改盤別</strong></div><div class="admin-subtabs">
@@ -903,7 +903,7 @@
 <button class="btn btn-danger btn-sm" onclick="deleteCurrentPool()">🗑️ 刪除此盤</button>
 </div>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><button class="btn btn-purple" id="saveCards44" onclick="drainCards44()" disabled>💾 儲存所有卡片設定並同步 (0)</button><button class="btn btn-soft" id="reviewCards44" onclick="reviewCards44()" disabled>查看異動</button><button class="btn btn-soft" id="discardCards44" onclick="discardCards44()" disabled>取消暫存</button><span id="statusCards44" style="color:#92400e"></span></div><div class="card-grid" id="adminPoolCardsTbody"></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><button class="btn btn-purple" id="saveCards44" onclick="drainCards44()" disabled>💾 儲存所有卡片設定並同步 (0)</button><button class="btn btn-soft" id="reviewCards44" onclick="reviewCards44()" disabled>查看異動</button><button class="btn btn-soft" id="discardCards44" onclick="discardCards44()" disabled>取消暫存</button><button type="button" class="btn btn-purple" id="remainingPosterUI18" onclick="exportRemainingPosterUI18()">🖼 一鍵產圖｜剩餘商品</button><button type="button" class="btn btn-purple" id="createBundleUI19" onclick="openBundleAdminUI19()">🔗 建立不可拆售組合</button><span id="statusCards44" style="color:#92400e"></span></div><div class="card-grid" id="adminPoolCardsTbody"></div>
 </div>
 <!-- Subtab 2: 全部喊單記錄（含喊單試算金額 vs 得標結算金額、整盤正式結算、自動發訊已寄出/已付訂金） -->
 <div class="hidden" id="adminTab-orders"><div class="priceBatch43Bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0"><button class="btn btn-purple" onclick="drainPrices43()" data-price-save43 disabled>💾 儲存改價並同步雲端 (0)</button><button class="btn btn-soft" onclick="reviewPrices43()" data-price-review43 disabled>查看待儲存</button><button class="btn btn-soft" onclick="discardPrices43()" data-price-discard43 disabled>取消暫存</button><span data-price-status43 style="font-size:.8rem;color:#92400e"></span></div>
@@ -1607,12 +1607,19 @@ const sleep32=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // UI17: check the live deployment before each owner-confirm write; stale tabs must not send unsupported writes.
 async function ensureOwnerConfirmRouteUI17(){
  const r=await apiOnce32({action:'capabilities46'});
- if(r.sellerId!==sellerId48||r.version!=='3.0.52'||!r.features?.includes('ownerConfirmUI16')||!r.features?.includes('ownerConfirmRouteUI17')||r.deployRevision!=='UI17'){
+ if(r.sellerId!==sellerId48||r.version!=='3.0.52'||!r.features?.includes('ownerConfirmUI16')||!r.features?.includes('ownerConfirmRouteUI17')||!['UI17','UI18','UI19'].includes(r.deployRevision)){
   const actual=r.ui||r.deployRevision||(r.features?.includes('buyerAccountsUI15')?(r.features?.includes('ownerConfirmUI16')?'UI16':'UI15'):'舊版／未知');
   throw Error('代客確認尚未送出：目前連線的 GAS 為 '+actual+'，需要 UI17。請到 Apps Script「管理部署作業」編輯原網路應用程式，選擇「新版本」再部署，確認原 /exec 網址回傳 ui: UI17。僅儲存程式碼不會更新部署。');
  }
 }
-async function api(body){await ensureBackend46();if(body.action==='ownerConfirmUI16')await ensureOwnerConfirmRouteUI17();if(pricePending43()&&!['priceBatch43','cardSettings44','snapshot','publicSnapshot'].includes(body.action))throw Error('請先儲存或取消待同步的改價');if(['saveConfig','close30'].includes(body.action))body={...body,clientVersion:'3.0.52',...(body.action==='saveConfig'?{expectedRevision49:cloudRevision}:{})};const read=body.action==='snapshot'||body.action==='publicSnapshot';for(let attempt=0;;attempt++){const d=await apiOnce32(body);if(!read||!d.busy||typeof body.ifRevision==='number')return d;if(attempt>=4)throw Error('雲端正在處理其他操作，請稍後重新同步');await sleep32(Math.max(1000,Math.min(8000,Number(d.retryAfterMs)||4000))+Math.random()*1000);}}
+async function ensureRemainingOfferEditUI18(){
+ const r=await apiOnce32({action:'capabilities46'});
+ if(r.sellerId!==sellerId48||r.version!=='3.0.52'||!['UI18','UI19'].includes(r.deployRevision)||!r.features?.includes('remainingOfferEditUI18'))throw Error('尚未送出：剩餘商品修改需要 UI18 GAS。請更新原正式部署並確認 /exec 回傳 UI18。');
+}
+async function ensureBundleUI19(){
+ const r=await apiOnce32({action:'capabilities46'});if(r.sellerId!==sellerId48||r.version!=='3.0.52'||r.deployRevision!=='UI19'||!r.features?.includes('bundleUI19'))throw Error('組合販售尚未送出：需要 UI19 GAS，請更新原正式部署。');
+}
+async function api(body){await ensureBackend46();if(body.action==='bundleUI19')await ensureBundleUI19();if(body.action==='ownerConfirmUI16')await ensureOwnerConfirmRouteUI17();if(body.action==='editRemainingOfferUI18')await ensureRemainingOfferEditUI18();if(pricePending43()&&!['priceBatch43','cardSettings44','snapshot','publicSnapshot'].includes(body.action))throw Error('請先儲存或取消待同步的改價');if(['saveConfig','close30'].includes(body.action))body={...body,clientVersion:'3.0.52',...(body.action==='saveConfig'?{expectedRevision49:cloudRevision}:{})};const read=body.action==='snapshot'||body.action==='publicSnapshot';for(let attempt=0;;attempt++){const d=await apiOnce32(body);if(!read||!d.busy||typeof body.ifRevision==='number')return d;if(attempt>=4)throw Error('雲端正在處理其他操作，請稍後重新同步');await sleep32(Math.max(1000,Math.min(8000,Number(d.retryAfterMs)||4000))+Math.random()*1000);}}
 let syncRetryAt32=0,syncBusyCount32=0;
 let helperId48='';async function authenticate(action,phone,pin,password){const d=await api({action,phone,pin,password,...(action==='adminLogin'&&helperId48?{helperId:helperId48}:{})});sessionToken=d.token;sessionRole=d.role;sessionPhone=phone||'';sessionPin=pin||'';cloudRevision=null;return d;}
 
@@ -1768,13 +1775,13 @@ function formatBuyerAlias(socialName, phone, nickname) {
 // v3.0.52: complete series is evaluated within the current pool, per competing card.
 function priority40(){return ['vip','amount','series','set','time'];}
 function seriesKey40(c){const id=String(c.seriesId??'').trim(),name=String(c.seriesName??'').trim();return id?'id:'+id:name?'name:'+name:'';}
-function groupIndex40(p){const series=new Map(),sets=new Map();for(const c of p.cards||[]){const sid=seriesKey40(c),set=String(c.setId??'').trim(),id=String(c.id);if(sid&&Number(c.stock??1)>0){if(!series.has(sid))series.set(sid,new Set());series.get(sid).add(id);}if(set){if(!sets.has(set))sets.set(set,new Set());sets.get(set).add(id);}}return {series,sets};}
+function groupIndex40(p){const series=new Map(),sets=new Map();for(const c of p.cards||[]){if(c.bundleUI19||Number(c.stock??1)<=0)continue;const sid=seriesKey40(c),set=String(c.setId??'').trim(),id=String(c.id);if(sid&&Number(c.stock??1)>0){if(!series.has(sid))series.set(sid,new Set());series.get(sid).add(id);}if(set){if(!sets.has(set))sets.set(set,new Set());sets.get(set).add(id);}}return {series,sets};}
 function claimIndex40(o){const claims=new Map();for(const i of o.items||[]){const q=Number(i.qty);if(!Number.isFinite(q)||q<=0)continue;const id=String(i.cardId),t=Number(i.claimedAt||o.createdAt||0),prev=claims.get(id);claims.set(id,{qty:q+(prev?.qty||0),time:prev?Math.min(prev.time,t):t});}return claims;}
 function completeGroups40(groups,claims,min){const result=new Set();for(const [key,ids] of groups){if(ids.size>=min&&[...ids].every(id=>claims.has(id)))result.add(key);}return result;}
 function rankFlags40(groups,claims){return {series:completeGroups40(groups.series,claims,1),sets:completeGroups40(groups.sets,claims,2)};}
 function compareRank40(a,b,priority){for(const k of priority){const d=k==='time'?a.time-b.time:Number(b[k])-Number(a[k]);if(d)return d;}return a.time-b.time||String(a.id).localeCompare(String(b.id));}
 function hotRankEnabled50(p){return p?.saleModeUI9!=='direct'&&p?.rules29?.excludeHot50===true;}
-function hotRankExcluded50(p,i,c){return hotRankEnabled50(p)&&!!(c?c.isHot:i.isHot);}
+function hotRankExcluded50(p,i,c){return hotRankEnabled50(p)&&!(c?.bundleUI19||i?.bundleUI19)&&!!(c?c.isHot:i.isHot);}
 function hotRankCardLabel50(p,i){return hotRankExcluded50(p,i,(p.cards||[]).find(c=>String(c.id)===String(i.cardId??i.id)))?'｜熱卡不計排單金額':'';}
 function rankAmount23(pool,o){if(stage30(pool)>=3&&hotRankEnabled50(pool)&&Number.isFinite(o.rankAmountAtClose50))return o.rankAmountAtClose50;const a=o.originalAddon||o.addon||{};return (o.items||[]).reduce((n,i)=>{const c=(pool.cards||[]).find(c=>String(c.id)===String(i.cardId));return n+(hotRankExcluded50(pool,i,c)?0:Number(i.qty||0)*Number(c?.price??i.price??0))},0)+addonCost27(pool,a);}
 function getRankedEntriesForCard(pool, cardId) {
@@ -2192,23 +2199,23 @@ function renderCardsCatalog() {
         <div>
           <div class="card-badges">${tagBadges30(pool,card,false)}
             <span class="badge badge-series">${escapeHtml(card.seriesName || card.seriesId)}</span>
-            ${card.isHot ? `<span class="badge badge-hot">⭐️ 熱卡${hotRankEnabled50(pool)?"・不計排單金額":""}</span>` : ""}
+            ${card.bundleUI19?'<span class="badge badge-hot">🔗 組合・不可拆售</span>':card.isHot ? `<span class="badge badge-hot">⭐️ 熱卡${hotRankEnabled50(pool)?"・不計排單金額":""}</span>` : ""}
             ${role.isBind ? `<span class="badge badge-bind">🌙 綁卡</span>` : ""}
             ${card.setId ? `<span class="badge badge-set">👗 ${escapeHtml(card.setId)}</span>` : ""}
           </div>
-          <div class="card-code" style="margin-top:4px;">${escapeHtml(card.code || "")} ｜ 開盤 ${card.stock || 1} 張</div>
-          ${card.image ? `<img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.name)}" onclick="openImageZoom(this.src)" style="width:100%; height:160px; object-fit:contain; border-radius:10px; margin:6px 0; cursor:zoom-in; border:1px solid var(--purple-100);" />` : ""}
-          <div class="card-title" onclick="openCardDetailModal('pool', '${card.id}')">${escapeHtml(card.name)}</div>
+          <div class="card-code" style="margin-top:4px;">${escapeHtml(card.code || "")} ｜ 開盤 ${card.stock ?? 1} ${card.bundleUI19?'組':'張'}</div>
+          ${card.bundleUI19?bundlePictureHTMLUI19(card,pool):card.image ? `<img src="${escapeHtml(card.image)}" alt="${escapeHtml(card.name)}" onclick="openImageZoom(this.src)" style="width:100%; height:160px; object-fit:contain; border-radius:10px; margin:6px 0; cursor:zoom-in; border:1px solid var(--purple-100);" />` : ""}
+          <div class="card-title" onclick="openCardDetailModal('pool', '${card.id}')">${escapeHtml(card.bundleUI19?bundleTitleUI19(card):card.name)}</div>
         </div>
 
         <div>
           <div class="card-price-row">
-            <span class="price-tag">$${card.price}</span>
+            <span class="price-tag">$${card.price}${card.bundleUI19?'／組':''}</span>
             <span class="bind-req-tag">${catalogCardLabelUI14(pool,card,role)}</span>
           </div>
           <div class="queue-preview" style="margin-top:6px;">
             <div style="font-weight:700; color:var(--purple-700); margin-bottom:2px;">${stage30(pool)>=3||direct?"剩餘庫存：":"排單順位："}</div>
-            ${stage30(pool)>=3||direct?"剩餘 "+remaining30(pool,card)+" 張":queueChips}
+            ${stage30(pool)>=3||direct?"剩餘 "+remaining30(pool,card)+" "+(card.bundleUI19?"組":"張"):queueChips}
           </div>
           ${stage30(pool)>=3?`<div class="qty-control"><button class="btn btn-purple btn-sm" ${stage30(pool)!==3||pool.failed||pool.dealStatus==='failed'||remaining30(pool,card)<=0?'disabled':''} onclick="remainingDialog30(getActivePool(),null,this.dataset.card)" data-card="${escapeHtml(String(card.id))}">${remaining30(pool,card)<=0?'已售完':stage30(pool)===3?'購買剩餘商品':'目前暫停購買'}</button></div>`:`<div class="qty-control">
             <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">選擇數量</span>
@@ -2268,7 +2275,7 @@ function computeCartMetrics() {
     if (qty <= 0) return;
     const card = (pool.cards || []).find(c => String(c.id) === String(cardId));
     if (!card) return;
-    totalCards += qty;
+    totalCards += qty*(card.bundleUI19?bundlePhysicalUI19(card):1);
     subtotal += qty * Number(card.price || 0);
     requiredBind += qty * Number(card.bindReq || 0);
     if (card.isBind) selectedBindCards += qty;
@@ -2282,6 +2289,7 @@ function computeCartMetrics() {
       bindReq: Number(card.bindReq || 0),
       isBind: !!card.isBind,
       isHot: !!card.isHot,
+      ...(card.bundleUI19?{bundleUI19:card.bundleUI19}:{}),
       qty
     });
   });
@@ -2790,13 +2798,13 @@ function adminCardTile307(c, scope, series, pool) {
   const queue = ranked.map((r,i)=>`<span class="alias-chip ${r.isVip?'alias-red':'alias-purple'} ${r.hasFullSetPriority?'alias-set':''}">#${i+1} ${escapeHtml(r.order.alias)} x${r.qty}${r.hasFullSeriesPriority?' 🌟整彈':''}${r.hasFullSetPriority?' 👗整組':''}｜總 $${getOrderTrialAmount(r.order)}｜有效 $${r.totalAmount}</span>`).join('');
   return `<div class="item-card"><div><div class="card-badges">
   <span class="badge badge-series">${escapeHtml(series.name || c.seriesName || c.seriesId || '')}</span>
-  ${c.isHot?'<span class="badge badge-hot">⭐️ 熱卡'+(hotRankEnabled50(pool)?'・不計排單金額':'')+'</span>':''}${role.isBind?'<span class="badge badge-bind">🌙 綁卡</span>':''}${c.setId?`<span class="badge badge-set">👗 ${escapeHtml(c.setId)}</span>`:''}</div>
-  <div class="card-code" style="margin-top:4px">${escapeHtml(c.code||'')} ｜ ${pool?'開盤':'預設'} ${c.stock??1} 張${pool?' ｜ 剩餘 '+remaining30(pool,c)+' 張':''}</div>
-  ${c.image?`<img loading="lazy" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" onclick="openImageZoom(this.src)" style="width:100%;height:160px;object-fit:contain;border-radius:10px;margin:6px 0;cursor:zoom-in;border:1px solid var(--purple-100)">`:''}
-  <div class="card-title" onclick="${edit}">${escapeHtml(c.name)}</div></div><div>
-  <div class="card-price-row"><span class="price-tag">$${pool&&draftPrice43('card',pool.id,c.id)?draftPrice43('card',pool.id,c.id).price:c.price}${pool&&draftPrice43('card',pool.id,c.id)?'（待儲存）':''}</span><span class="bind-req-tag">${catalogCardLabelUI14(pool,c,role)}</span></div>
-  ${pool?`<div class="queue-preview" style="margin-top:6px"><strong>排單順位：</strong><div>${stage30(pool)>=3?'剩餘 '+remaining30(pool,c)+' 張':queue||'目前無人排隊'}</div></div>`:''}
-  <div class="qty-control"><button class="btn btn-soft btn-sm" onclick="${edit}">✏️ 編輯卡片</button>${pool?`<button class="btn btn-soft btn-sm" onclick="priceDialog37(getActivePool(),decodeURIComponent('${id}'))">💲 暫存改價</button><button class="btn btn-danger btn-sm" onclick="deletePoolCard(decodeURIComponent('${id}'),this)">🗑️ 刪除</button>`:''}</div></div></div>`;
+  ${c.bundleUI19?'<span class="badge badge-hot">🔗 組合・不可拆售</span>':c.isHot?'<span class="badge badge-hot">⭐️ 熱卡'+(hotRankEnabled50(pool)?'・不計排單金額':'')+'</span>':''}${role.isBind?'<span class="badge badge-bind">🌙 綁卡</span>':''}${c.setId?`<span class="badge badge-set">👗 ${escapeHtml(c.setId)}</span>`:''}</div>
+  <div class="card-code" style="margin-top:4px">${escapeHtml(c.code||'')} ｜ ${pool?'開盤':'預設'} ${c.stock??1} ${c.bundleUI19?'組':'張'}${pool?' ｜ 剩餘 '+remaining30(pool,c)+(c.bundleUI19?' 組':' 張'):''}</div>
+  ${c.bundleUI19?bundlePictureHTMLUI19(c,pool):c.image?`<img loading="lazy" src="${escapeHtml(c.image)}" alt="${escapeHtml(c.name)}" onclick="openImageZoom(this.src)" style="width:100%;height:160px;object-fit:contain;border-radius:10px;margin:6px 0;cursor:zoom-in;border:1px solid var(--purple-100)">`:''}
+  <div class="card-title" onclick="${edit}">${escapeHtml(c.bundleUI19?bundleTitleUI19(c):c.name)}</div></div><div>
+  <div class="card-price-row"><span class="price-tag">$${pool&&draftPrice43('card',pool.id,c.id)?draftPrice43('card',pool.id,c.id).price:c.price}${c.bundleUI19?'／組':''}${pool&&draftPrice43('card',pool.id,c.id)?'（待儲存）':''}</span><span class="bind-req-tag">${catalogCardLabelUI14(pool,c,role)}</span></div>
+  ${pool?`<div class="queue-preview" style="margin-top:6px"><strong>排單順位：</strong><div>${stage30(pool)>=3?'剩餘 '+remaining30(pool,c)+(c.bundleUI19?' 組':' 張'):queue||'目前無人排隊'}</div></div>`:''}
+  <div class="qty-control"><button class="btn btn-soft btn-sm" onclick="${edit}">✏️ 編輯卡片</button>${pool?`<button class="btn btn-soft btn-sm" onclick="priceDialog37(getActivePool(),decodeURIComponent('${id}'))">💲 ${stage30(pool)>=3?'暫存全卡改價':'暫存改價'}</button>${stage30(pool)>=3&&remaining30(pool,c)>0&&!appState.helper48&&!appState.master48?`<button class="btn btn-purple btn-sm" onclick="openRemainingSettingsUI18(decodeURIComponent('${id}'))">修改剩餘設定</button>`:''}${c.bundleUI19?`<button class="btn btn-soft btn-sm" onclick="dissolveBundleUI19(decodeURIComponent('${id}'))" ${bundleHasOrderUI19(pool,c)?'disabled':''}>解除未售組合</button>`:`<button class="btn btn-danger btn-sm" onclick="deletePoolCard(decodeURIComponent('${id}'),this)">🗑️ 刪除</button>`}`:''}</div></div></div>`;
 }
 function renderAdminPoolCards() {
   const pool=getActivePool();
@@ -2805,7 +2813,7 @@ function renderAdminPoolCards() {
 
 let poolCardDeleteBusy = false;
 let deleteBatch = [], deleteFailed = [];
-function deletePoolCard(cardId,button){const p=getActivePool();if(!p||stage30(p)>=3)return alert('結算後不可刪卡');if((appState.ordersByPool[p.id]||[]).some(o=>(o.items||[]).some(i=>String(i.cardId)===String(cardId))))return alert('已有有效喊單，請先處理該卡訂單');if(editCards44(p,d=>{d.cards=d.cards.filter(c=>String(c.id)!==String(cardId));}))renderAdminPoolCards();}
+function deletePoolCard(cardId,button){const p=getActivePool();if(p&&(bundleMemberUI19(p,cardId)||p.cards.some(c=>String(c.id)===String(cardId)&&c.bundleUI19)))return alert('組合或成員不可直接刪除，請先解除未售組合');if(!p||stage30(p)>=3)return alert('結算後不可刪卡');if((appState.ordersByPool[p.id]||[]).some(o=>(o.items||[]).some(i=>String(i.cardId)===String(cardId))))return alert('已有有效喊單，請先處理該卡訂單');if(editCards44(p,d=>{d.cards=d.cards.filter(c=>String(c.id)!==String(cardId));}))renderAdminPoolCards();}
 function updateDeleteButton(){const b=document.getElementById("saveDeleteBatch");if(b){b.disabled=poolCardDeleteBusy||!deleteBatch.length;b.textContent=poolCardDeleteBusy?"☁️ 正在同步…":"💾 儲存刪卡並同步雲端 ("+deleteBatch.length+")";}}
 async function drainDeletes(){
   if(poolCardDeleteBusy||!deleteBatch.length)return;
@@ -2929,7 +2937,7 @@ function receiptGroupsFor(pool) {
  return [...groups.values()];
 }
 function receiptTotals(orders,pool){return orders.reduce((a,o)=>{const n=getOrderSettledAmount(o);a.total+=n;a.paid+=paidEstimate37(pool||appState.pools.find(p=>p.id===o.poolId),o,n);a.settled=a.settled&&!!o.isSettled;return a},{total:0,paid:0,settled:true})}
-function receiptText(pool,orders){const t=receiptTotals(orders,pool);return ['🌷 呷嘎秘密偶像公主',pool.name+'｜'+(t.settled?'得標結算收據':'暫估明細（尚未正式結算）'),'買家：'+(orders[0].alias||orders[0].socialName||''),...orders.flatMap(o=>{const items=stage30(pool)>=3?(o.wonItems||[]).concat(o.extraCards25||[]):(o.items||[]);const a=o.addon||{};return ['單號：'+o.id,...items.map(i=>i.name+' x'+i.qty+' $'+(i.qty*i.price)), statsText28(o,pool),'加購：'+addonLabel27(a),'本單金額：$'+getOrderSettledAmount(o),'訂金：'+(o.paidDeposit?'已付訂金':pool.depositUI10&&!depositAmountUI10(pool,getOrderSettledAmount(o))?'不需訂金':'尚未付訂金'),'尾款：'+(o.paidBalance?'已付尾款':'尚未付尾款'),'出貨：'+(o.shipped?'已寄出':'未寄出')]}),'合計：$'+t.total,'已標記付款（按訂金規則估算）：$'+t.paid,'剩餘金額（估算，負值為應退）：$'+(t.total-t.paid),...(orders.some(o=>o.paidReference37)?['改價後付款仍依原標記估算，實際款項請人工核對。']:[])].join('\n')}
+function receiptText(pool,orders){const t=receiptTotals(orders,pool);return ['🌷 呷嘎秘密偶像公主',pool.name+'｜'+(t.settled?'得標結算收據':'暫估明細（尚未正式結算）'),'買家：'+(orders[0].alias||orders[0].socialName||''),...orders.flatMap(o=>{const items=stage30(pool)>=3?(o.wonItems||[]).concat(o.extraCards25||[]):(o.items||[]);const a=o.addon||{};return ['單號：'+o.id,...items.map(i=>i.name+' x'+i.qty+(i.bundleUI19?' 組':' 張')+' $'+(i.qty*i.price)), statsText28(o,pool),'加購：'+addonLabel27(a),'本單金額：$'+getOrderSettledAmount(o),'訂金：'+(o.paidDeposit?'已付訂金':pool.depositUI10&&!depositAmountUI10(pool,getOrderSettledAmount(o))?'不需訂金':'尚未付訂金'),'尾款：'+(o.paidBalance?'已付尾款':'尚未付尾款'),'出貨：'+(o.shipped?'已寄出':'未寄出')]}),'合計：$'+t.total,'已標記付款（按訂金規則估算）：$'+t.paid,'剩餘金額（估算，負值為應退）：$'+(t.total-t.paid),...(orders.some(o=>o.paidReference37)?['改價後付款仍依原標記估算，實際款項請人工核對。']:[])].join('\n')}
 function showPoolReceipt(pool,orders,admin){const d=document.createElement('dialog');d.style.cssText='max-width:90vw;width:440px;border:1px solid #d8b4fe;border-radius:16px;padding:20px;color:#452070';const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;font:inherit';pre.textContent=receiptText(pool,orders);d.append(pre);const btn=(label,fn)=>{const b=document.createElement('button');b.className='btn btn-soft';b.textContent=label;b.onclick=fn;d.append(b)};btn('列印',()=>{const w=window.open('','_blank');if(!w){alert('請允許彈出視窗');return}const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=pre.textContent;w.document.body.append(p);w.print()});if(admin)btn('複製收據',()=>navigator.clipboard.writeText(pre.textContent).then(()=>alert('已複製')).catch(()=>alert('請手動複製')));btn('關閉',()=>d.close());d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 function renderReceiptPanel(){const sel=document.getElementById('receiptPoolSelect');sel.replaceChildren(new Option('全部盤別（總覽）','all'),...appState.pools.map(p=>new Option(p.name,p.id)));sel.value=receiptOverview?'all':getActivePool().id;const pools=receiptOverview?appState.pools:[getActivePool()];const area=document.getElementById('receiptGroups');area.replaceChildren();let count=0,total=0,paid=0;for(const p of pools){const groups=receiptGroupsFor(p);for(const orders of groups){const t=receiptTotals(orders,p);count+=orders.length;total+=t.total;paid+=t.paid;const b=document.createElement('button');b.className='btn btn-soft btn-sm';b.textContent=p.name+'｜'+(orders[0].alias||'買家')+'｜$'+t.total+'｜收據';b.onclick=()=>showPoolReceipt(p,orders,true);area.append(b)}}document.getElementById('receiptSummary').textContent=`有效訂單 ${count} 筆｜金額 $${total}｜已標記訂金估算 $${paid}｜剩餘估算 $${total-paid}`;}
 function renderBuyerReceipts(phone,pin){const area=document.getElementById('buyerPoolReceipts');area.replaceChildren();for(const p of appState.pools){const orders=(appState.ordersByPool[p.id]||[]).filter(o=>o.phone===phone&&sessionPhone===phone&&sessionPin===pin);if(!orders.length)continue;const b=document.createElement('button');b.className='btn btn-soft';b.textContent=p.name+'｜查看收據';b.onclick=()=>showPoolReceipt(p,orders,false);area.append(b)}}
@@ -2937,8 +2945,8 @@ function awardDetails24(o,pool){
  if(stage30(pool)<3||!Array.isArray(o.wonItems))return '<div style="color:#777">尚未核對得標</div>';
  const won=o.wonItems, counts=new Map(); for(const w of won)counts.set(String(w.cardId),(counts.get(String(w.cardId))||0)+Number(w.qty||0));
  const lost=[]; for(const i of o.items||[]){const k=String(i.cardId),q=Number(i.qty||0),n=Math.min(q,counts.get(k)||0);counts.set(k,(counts.get(k)||0)-n);if(q>n)lost.push({...i,qty:q-n});}
- const rows=(a)=>a.map(i=>`<div>${escapeHtml(i.name)} ×${Number(i.qty)} <strong>$${Number(i.qty)*Number(i.price||0)}</strong></div>`).join('')||'無';
- return `<div style="margin:8px 0;padding:10px;border:1px solid #d8b4fe;border-radius:10px;background:#fff"><strong>${o.isSettled?'正式結算':'暫定得標（尚未正式結算）'}｜${won.reduce((n,i)=>n+Number(i.qty||0),0)} 張</strong><div style="color:#166534;background:#f0fdf4;padding:8px;margin-top:6px"><strong>✓ 得標卡片</strong>${rows(won)}</div><div style="padding:8px;color:#166534"><strong>結單後加購綁卡</strong>${rows(o.extraCards25||[])}</div>${lost.length?`<details class="lost-cards-ui16"><summary>未得標 ${lost.reduce((n,i)=>n+Number(i.qty||0),0)} 張（不計費）</summary>${lost.map(i=>`<div>${escapeHtml(i.name||i.code||i.cardId)} ×${Number(i.qty)}</div>`).join('')}</details>`:''}<div style="padding-top:6px">${escapeHtml(savedBindLabelUI13(pool,o,won))}</div></div>`;
+ const rows=(a)=>a.map(i=>`<div>${escapeHtml(i.name)} ×${Number(i.qty)}${i.bundleUI19?' 組':''} <strong>$${Number(i.qty)*Number(i.price||0)}</strong></div>`).join('')||'無';
+ return `<div style="margin:8px 0;padding:10px;border:1px solid #d8b4fe;border-radius:10px;background:#fff"><strong>${o.isSettled?'正式結算':'暫定得標（尚未正式結算）'}｜${won.reduce((n,i)=>n+Number(i.qty||0)*(i.bundleUI19?bundlePhysicalUI19(i):1),0)} 張</strong><div style="color:#166534;background:#f0fdf4;padding:8px;margin-top:6px"><strong>✓ 得標卡片</strong>${rows(won)}</div><div style="padding:8px;color:#166534"><strong>結單後加購綁卡</strong>${rows(o.extraCards25||[])}</div>${lost.length?`<details class="lost-cards-ui16"><summary>未得標 ${lost.reduce((n,i)=>n+Number(i.qty||0)*(i.bundleUI19?bundlePhysicalUI19(i):1),0)} 張（不計費）</summary>${lost.map(i=>`<div>${escapeHtml(i.name||i.code||i.cardId)} ×${Number(i.qty)}</div>`).join('')}</details>`:''}<div style="padding-top:6px">${escapeHtml(savedBindLabelUI13(pool,o,won))}</div></div>`;
 }
 function awardOverview24(){const p=getActivePool(),os=(appState.ordersByPool[p.id]||[]).filter(o=>!o.cancelledAt);const d=document.createElement('dialog');d.style.cssText='width:650px;max-width:90vw;max-height:80vh;overflow:auto;padding:18px;border:1px solid #d8b4fe;border-radius:12px';d.innerHTML=`<h3>${escapeHtml(p.name)}｜整盤得標總覽</h3><p>依已儲存的結檢結果顯示；未核對的訂單不列入。</p>`+(p.cards||[]).map(c=>{const winners=os.flatMap(o=>(o.wonItems||[]).filter(w=>String(w.cardId)===String(c.id)).map(w=>`${escapeHtml(o.alias||'買家')} ×${Number(w.qty)}（${o.isSettled?'正式':'暫定'}）`));return `<div style="padding:8px;border-bottom:1px solid #ddd"><strong>${escapeHtml(c.name)}</strong><div>${winners.join('、')||'尚無已核對得標者'}</div></div>`}).join('')+'<button class="btn btn-soft" autofocus>關閉</button>';d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();}
 
@@ -3298,7 +3306,7 @@ function openCardDetailModal(scope, cardId, seriesId = null) {
 
   let card = null;
   if (scope === "pool") {
-    const pool = getActivePool();if(stage30(pool)>=3)return priceDialog37(pool,cardId);
+    const pool = getActivePool();const bundle=pool.cards.find(c=>String(c.id)===String(cardId));if(bundle?.bundleUI19)return bundleDetailsUI19(bundle,pool);if(stage30(pool)>=3)return priceDialog37(pool,cardId);
     card = (draftPool44(pool).cards || []).find(c => String(c.id) === String(cardId));
   } else {
     const sObj = (appState.baseSeries || []).find(s => s.id === seriesId) || (appState.baseSeries || []).find(s => (s.cards || []).some(c => String(c.id) === String(cardId)));
@@ -3314,6 +3322,7 @@ function openCardDetailModal(scope, cardId, seriesId = null) {
   document.getElementById("cdPrice").dataset.expectedPrice=String(Number(card.price||0));
   document.getElementById("cdBindReq").value = card.bindReq ?? 0;
   document.getElementById("cdStock").value = card.stock ?? 1;
+  document.getElementById("cdStock").disabled=scope==='pool'&&bundleMemberUI19(getActivePool(),card.id);
   document.getElementById("cdImage").value = card.image || "";
   document.getElementById("cdImageFile").value = "";
   document.getElementById("cdIsHot").checked = !!card.isHot;
@@ -3348,7 +3357,7 @@ async function saveCardDetailModal() {
   const expectedPrice=Number(document.getElementById("cdPrice").dataset.expectedPrice),priceText=document.getElementById("cdPrice").value.trim();
   card.price = Number(priceText);if(!priceText||!Number.isSafeInteger(card.price)||card.price<0||card.price>10000000)return alert("請輸入有效整數單價（可為 0）");
   card.bindReq = Math.max(0, parseInt(document.getElementById("cdBindReq").value || "0", 10));
-  card.stock = Math.max(1, parseInt(document.getElementById("cdStock").value || "1", 10));
+  card.stock = scope==='pool'&&bundleMemberUI19(getActivePool(),card.id)?Number(card.stock??1):Math.max(1, parseInt(document.getElementById("cdStock").value || "1", 10));
   card.image = imgVal || card.image || "";
   card.isHot = document.getElementById("cdIsHot").checked;
   card.isBind = document.getElementById("cdIsBind").checked;
@@ -3472,7 +3481,7 @@ async function editClosedAddon(id,poolId){
  q('draw').oninput=q('rare').oninput=q('normal').oninput=valid;valid();q('save').onclick=async()=>{if(!valid()||!confirm('確定最後訂單？確認後不可自行修改。'))return;q('save').disabled=true;q('close').disabled=true;const ok=await postToCloud({action:'adjustAddon',poolId,orderId:id,addon:{drawQty:Number(q('draw').value),rareQty:Number(q('rare').value),normalQty:Number(q('normal').value)},extraCards25:entries.filter(e=>Number(e.input.value)>0).map(e=>({cardId:e.c.id,qty:Number(e.input.value)}))});if(ok){d.close();executeOrderLookup();}else{q('close').disabled=false;valid();}};q('close').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();}
 
 
-function statsText28(o,p){const items=(stage30(p)>=3||o.isSettled)&&Array.isArray(o.wonItems)?o.wonItems:o.items||[],a=normalizeAddon27(o.addon),n=i=>Number(i.qty||0),extra=(o.extraCards25||[]).reduce((s,i)=>s+(i.isBind?n(i):0),0),bind=items.reduce((s,i)=>s+(i.isBind?n(i):0),0)+extra,hot=items.concat(o.extraCards25||[]).reduce((s,i)=>s+(!i.isBind&&i.isHot?n(i):0),0),normal=items.concat(o.extraCards25||[]).reduce((s,i)=>s+(!i.isBind&&!i.isHot?n(i):0),0),need=savedBindUI6(p,o,items).required,covered=savedBindUI6(p,o,items).covered;return `熱卡 ${hot} 張｜普通卡 ${normal} 張｜綁卡 ${bind} 張｜共 ${hot+normal+bind} 張\n應綁 ${need} 張｜已抵扣 ${covered} 張｜${o.ownerWaivedUI16?'老闆同意免補 '+Math.max(0,need-covered)+' 張（尚需 0 張）':'尚差 '+Math.max(0,need-covered)+' 張（全盤售罄可免補）'}\n稀有／簽卡盲包 ${a.rareQty} 個 $${a.rareQty*poolRules(p).rarePrice}｜普通盲包 ${a.normalQty} 個 $${a.normalQty*poolRules(p).normalPrice}｜抽抽樂 ${a.drawQty} 個 $${a.drawQty*poolRules(p).drawPrice}`;}
+function statsText28(o,p){const items=(stage30(p)>=3||o.isSettled)&&Array.isArray(o.wonItems)?o.wonItems:o.items||[],a=normalizeAddon27(o.addon),n=i=>Number(i.qty||0)*(i.bundleUI19?bundlePhysicalUI19(i):1),extra=(o.extraCards25||[]).reduce((s,i)=>s+(i.isBind?n(i):0),0),bind=items.reduce((s,i)=>s+(i.isBind?n(i):0),0)+extra,hot=items.concat(o.extraCards25||[]).reduce((s,i)=>s+(!i.isBind&&i.isHot?n(i):0),0),normal=items.concat(o.extraCards25||[]).reduce((s,i)=>s+(!i.isBind&&!i.isHot?n(i):0),0),need=savedBindUI6(p,o,items).required,covered=savedBindUI6(p,o,items).covered;return `熱卡 ${hot} 張｜普通卡 ${normal} 張｜綁卡 ${bind} 張｜共 ${hot+normal+bind} 張\n應綁 ${need} 張｜已抵扣 ${covered} 張｜${o.ownerWaivedUI16?'老闆同意免補 '+Math.max(0,need-covered)+' 張（尚需 0 張）':'尚差 '+Math.max(0,need-covered)+' 張（全盤售罄可免補）'}\n稀有／簽卡盲包 ${a.rareQty} 個 $${a.rareQty*poolRules(p).rarePrice}｜普通盲包 ${a.normalQty} 個 $${a.normalQty*poolRules(p).normalPrice}｜抽抽樂 ${a.drawQty} 個 $${a.drawQty*poolRules(p).drawPrice}`;}
 function stats28(o,p){return '<div style="white-space:pre-line;padding:10px;border:1px solid #d8b4fe;border-radius:10px;margin:6px 0">'+escapeHtml(statsText28(o,p))+'</div>';}
 const renderAdminOrders29=renderAdminOrders;
 const lookup29=renderLookupResults;
@@ -3509,21 +3518,21 @@ function element30(tag,text,parent){const e=document.createElement(tag);if(text!
 function button30(parent,text,fn,disabled=false,cls='btn btn-soft btn-sm'){const b=element30('button',text,parent);b.type='button';b.className=cls;b.disabled=disabled;b.onclick=async()=>{b.disabled=true;try{await fn();}catch(e){alert(e.message);}finally{if(b.isConnected)b.disabled=disabled;}};return b;}
 function dialog30(title,parent=document.body){const d=element30('dialog',null,parent);d.style.cssText='width:min(900px,94vw);max-height:85vh;overflow:auto;border:1px solid #d8b4fe;border-radius:14px;padding:16px;color:#452070;background:white';element30('h3',title,d);button30(d,'關閉',()=>d.close());d.onclose=()=>d.remove();d.showModal();return d;}
 function grid30(parent){const g=element30('div',null,parent);g.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0';return g;}
-function tile30(g,c,label){const t=element30('div',null,g);t.style.cssText='border:1px solid #ddd;border-radius:10px;padding:8px;min-width:0';const im=element30('img',null,t);im.src=c.image||DEFAULT_POSTER_SVG;im.alt=c.name||'卡圖';im.loading='lazy';im.style.cssText='width:100%;height:145px;object-fit:contain;cursor:zoom-in';im.onclick=()=>openImageZoom(im.src);element30('strong',(c.code||'')+' '+(c.name||''),t);element30('div',label,t);return t;}
+function tile30(g,c,label){const t=element30('div',null,g);t.style.cssText='border:1px solid #ddd;border-radius:10px;padding:8px;min-width:0';if(c.bundleUI19)bundlePictureDOMUI19(t,c,c.bundlePoolUI19);else{const im=element30('img',null,t);im.src=c.image||DEFAULT_POSTER_SVG;im.alt=c.name||'卡圖';im.loading='lazy';im.style.cssText='width:100%;height:145px;object-fit:contain;cursor:zoom-in';im.onclick=()=>openImageZoom(im.src);}element30('strong',c.bundleUI19?bundleTitleUI19(c):(c.code||'')+' '+(c.name||''),t);element30('div',label,t);return t;}
 function number30(parent,value,min,max){const i=element30('input',null,parent);i.type='number';i.min=min;i.max=max;i.step=1;i.value=value;i.style.width='62px';for(const [label,delta] of [['−',-1],['＋',1]])button30(parent,label,()=>{i.value=Math.max(Number(i.min),Math.min(Number(i.max),Number(i.value||0)+delta));i.dispatchEvent(new Event('input'));});return i;}
 let buyerGroup30='',buyerSeries30='',adminGroup30='',adminSeries30='',adminTab30='ALL';
 function tags30(p,admin){return (p.tags29||[]).filter(t=>t.tab!==false&&(admin||t.visible!==false));}
 function remainingCardRoleUI14(c){const hot=!!c.isHot;return {isHot:hot,isBind:!hot,bindReq:hot?cardBindReqUI13(c):0};}
 function catalogCardRoleUI14(p,c){if(!p||stage30(p)<3)return {isHot:!!c.isHot,isBind:!!c.isBind,bindReq:Number(c.bindReq||0),available:null};const available=remaining30(p,c);return {...remainingCardRoleUI14(c),isBind:available>0&&!c.isHot,available};}
-function catalogCardLabelUI14(p,c,role=catalogCardRoleUI14(p,c)){if(p&&stage30(p)>=3){if(role.available<=0)return '已售罄';return extraLabelUI6(role);}return role.bindReq>0?`需綁 ${role.bindReq} 張`:'免綁';}
-function matches30(p,c,tab,series,group){if(series&&String(c.seriesId)!==series)return false;if(group&&String(c.setId||'')!==group)return false;if(tab==='HOT')return !!c.isHot;if(tab==='BIND')return catalogCardRoleUI14(p,c).isBind;if(tab==='NORMAL')return stage30(p)<3&&!c.isHot&&!c.isBind;if(tab==='UNCLAIMED')return !poolOrders30(p).some(o=>(o.items||[]).concat(o.extraCards25||[]).some(i=>String(i.cardId)===String(c.id)&&Number(i.qty)>0));if(tab==='LEFT')return remaining30(p,c)>0;if(tab.startsWith('TAG:'))return (c.tags29||[]).includes(tab.slice(4));return tab==='ALL'||String(c.seriesId)===tab;}
+function catalogCardLabelUI14(p,c,role=catalogCardRoleUI14(p,c)){if(p&&stage30(p)>=3){if(role.available<=0)return '已售罄';return c.bundleUI19?'組合不可拆｜'+(role.bindReq?'每組需綁 '+role.bindReq+' 張':'免綁'):extraLabelUI6(role);}if(c.bundleUI19)return '組合不可拆｜'+(role.bindReq?'每組需綁 '+role.bindReq+' 張':'免綁');return role.bindReq>0?`需綁 ${role.bindReq} 張`:'免綁';}
+function matches30(p,c,tab,series,group){if(Number(c.stock??1)===0)return false;if(tab==='BUNDLES19')return !!c.bundleUI19;if(series&&String(c.seriesId)!==series)return false;if(group&&String(c.setId||'')!==group)return false;if(tab==='HOT')return !!c.isHot&&!c.bundleUI19;if(tab==='BIND')return catalogCardRoleUI14(p,c).isBind;if(tab==='NORMAL')return stage30(p)<3&&!c.isHot&&!c.isBind;if(tab==='UNCLAIMED')return !poolOrders30(p).some(o=>(o.items||[]).concat(o.extraCards25||[]).some(i=>String(i.cardId)===String(c.id)&&Number(i.qty)>0));if(tab==='LEFT')return remaining30(p,c)>0;if(tab.startsWith('TAG:'))return (c.tags29||[]).includes(tab.slice(4));return tab==='ALL'||String(c.seriesId)===tab;}
 function tagBadges30(p,c,admin){return (p.tags29||[]).filter(t=>(admin||t.visible!==false)&&(c.tags29||[]).includes(t.id)).map(t=>`<span class="badge" style="background:${/^#[0-9a-f]{6}$/i.test(t.color)?t.color:'#eadcff'};color:#222">${escapeHtml(t.name)}</span>`).join('');}
-function filterBar30(parent,p,admin){parent.replaceChildren();const closed=stage30(p)>=3;if(closed&&['NORMAL','UNCLAIMED'].includes(admin?adminTab30:currentCategoryTab)){if(admin)adminTab30='LEFT';else currentCategoryTab='LEFT';}const tab=admin?adminTab30:currentCategoryTab;const tabs=[['ALL','全部'],['HOT','熱門卡'],...(closed?[]:[['NORMAL','普通卡']]),['BIND','綁卡'],...(closed?[]:[['UNCLAIMED','未被選擇']]),...(games33(p).some(g=>g.enabled)||admin?[['GAMES33','玩法']]:[]),...(stage30(p)>=3?[['LEFT','剩餘商品']]:[]),...tags30(p,admin).map(t=>['TAG:'+t.id,t.name])];for(const [key,label] of tabs)button30(parent,label,()=>{if(admin){adminTab30=key;renderAdminPoolCards();}else{currentCategoryTab=key;renderCategoryTabs();renderCardsCatalog();}},false,'tab-btn '+(tab===key?'active':''));const row=element30('div',null,parent);row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;width:100%;margin:6px 0';for(const [label,values,cur,fn] of [['彈數',[...new Map((p.cards||[]).map(c=>[String(c.seriesId),c.seriesName||c.seriesId])).entries()],admin?adminSeries30:buyerSeries30,v=>{if(admin)adminSeries30=v;else buyerSeries30=v;}],['組別',[...new Set((p.cards||[]).map(c=>String(c.setId||'')).filter(Boolean))].map(x=>[x,x]),admin?adminGroup30:buyerGroup30,v=>{if(admin)adminGroup30=v;else buyerGroup30=v;}]]){if(!admin&&label==='組別')continue;const sel=element30('select',null,row);for(const [v,t] of [['','全部'+label],...values]){const opt=element30('option',t,sel);opt.value=v;}sel.value=cur;sel.onchange=()=>{fn(sel.value);if(admin)renderAdminPoolCards();else renderCardsCatalog();};}if(admin)button30(row,'管理標籤 B＋D',()=>tagsDialog30(p));}
+function filterBar30(parent,p,admin){parent.replaceChildren();const closed=stage30(p)>=3;if(closed&&['NORMAL','UNCLAIMED'].includes(admin?adminTab30:currentCategoryTab)){if(admin)adminTab30='LEFT';else currentCategoryTab='LEFT';}const tab=admin?adminTab30:currentCategoryTab;const tabs=[['ALL','全部'],['HOT','熱門卡'],...(admin||(p.cards||[]).some(c=>c.bundleUI19)?[['BUNDLES19','組合販售']]:[]),...(closed?[]:[['NORMAL','普通卡']]),['BIND','綁卡'],...(closed?[]:[['UNCLAIMED','未被選擇']]),...(games33(p).some(g=>g.enabled)||admin?[['GAMES33','玩法']]:[]),...(stage30(p)>=3?[['LEFT','剩餘商品']]:[]),...tags30(p,admin).map(t=>['TAG:'+t.id,t.name])];for(const [key,label] of tabs)button30(parent,label,()=>{if(admin){adminTab30=key;renderAdminPoolCards();}else{currentCategoryTab=key;renderCategoryTabs();renderCardsCatalog();}},false,'tab-btn '+(tab===key?'active':''));const row=element30('div',null,parent);row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;width:100%;margin:6px 0';for(const [label,values,cur,fn] of [['彈數',[...new Map((p.cards||[]).map(c=>[String(c.seriesId),c.seriesName||c.seriesId])).entries()],admin?adminSeries30:buyerSeries30,v=>{if(admin)adminSeries30=v;else buyerSeries30=v;}],['組別',[...new Set((p.cards||[]).map(c=>String(c.setId||'')).filter(Boolean))].map(x=>[x,x]),admin?adminGroup30:buyerGroup30,v=>{if(admin)adminGroup30=v;else buyerGroup30=v;}]]){if(!admin&&label==='組別')continue;const sel=element30('select',null,row);for(const [v,t] of [['','全部'+label],...values]){const opt=element30('option',t,sel);opt.value=v;}sel.value=cur;sel.onchange=()=>{fn(sel.value);if(admin)renderAdminPoolCards();else renderCardsCatalog();};}if(admin)button30(row,'管理標籤 B＋D',()=>tagsDialog30(p));}
 function renderCategoryTabs(){buyerGroup30='';const p=getActivePool();if(currentCategoryTab==='GAMES33'&&!games33(p).some(g=>g.enabled))currentCategoryTab='ALL';filterBar30(document.getElementById('categoryTabs'),p,false);}
-function renderAdminPoolCards(){const p=draftPool44(getActivePool()),grid=document.getElementById('adminPoolCardsTbody');let bar=document.getElementById('adminFilters30');if(!bar){bar=element30('div');bar.id='adminFilters30';grid.before(bar);}filterBar30(bar,p,true);element30('p',stageNames30[stage30(p)]+'｜'+moneyText30(p),bar);grid.innerHTML=(p.cards||[]).filter(c=>matches30(p,c,adminTab30,adminSeries30,adminGroup30)).map(c=>adminCardTile307(c,'pool',{id:c.seriesId,name:c.seriesName},p).replace('<div class="card-badges">','<div class="card-badges">'+(isChanged44(p,c)?'<span class="badge">待儲存</span>':'')+tagBadges30(p,c,true))).join('')||'<div>目前此分類尚無卡片</div>';if(stage30(p)>=3)grid.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('編輯卡片')){b.hidden=true;}else if(!b.textContent.includes('暫存改價'))b.disabled=true;});updateCards44();}
+function renderAdminPoolCards(){const p=draftPool44(getActivePool()),grid=document.getElementById('adminPoolCardsTbody');let bar=document.getElementById('adminFilters30');if(!bar){bar=element30('div');bar.id='adminFilters30';grid.before(bar);}filterBar30(bar,p,true);element30('p',stageNames30[stage30(p)]+'｜'+moneyText30(p),bar);grid.innerHTML=(p.cards||[]).filter(c=>matches30(p,c,adminTab30,adminSeries30,adminGroup30)).map(c=>adminCardTile307(c,'pool',{id:c.seriesId,name:c.seriesName},p).replace('<div class="card-badges">','<div class="card-badges">'+(isChanged44(p,c)?'<span class="badge">待儲存</span>':'')+tagBadges30(p,c,true))).join('')||'<div>目前此分類尚無卡片</div>';if(stage30(p)>=3)grid.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('編輯卡片')){b.hidden=true;}else if(!b.textContent.includes('暫存全卡改價')&&!b.textContent.includes('修改剩餘設定')&&!b.textContent.includes('解除未售組合'))b.disabled=true;});updateCards44();}
 function tagsDialog30(p){const d=dialog30('自訂標籤／分類頁籤'),tags=JSON.parse(JSON.stringify(p.tags29||[])),map=new Map((p.cards||[]).map(c=>[String(c.id),[...(c.tags29||[])]]));const area=element30('div',null,d);function redraw(){area.replaceChildren();for(const [i,t] of tags.entries()){const row=element30('div',null,area);const name=element30('input',null,row);name.value=t.name;name.oninput=()=>t.name=name.value;const color=element30('input',null,row);color.type='color';color.value=t.color||'#eadcff';color.oninput=()=>t.color=color.value;for(const [k,txt] of [['visible','客人可見'],['tab','獨立頁籤']]){const lab=element30('label',txt,row),ck=element30('input',null,lab);ck.type='checkbox';ck.checked=t[k]!==false;ck.onchange=()=>t[k]=ck.checked;}button30(row,'↑',()=>{if(i>0){[tags[i-1],tags[i]]=[tags[i],tags[i-1]];redraw();}});button30(row,'刪除',()=>{tags.splice(i,1);for(const [id,arr] of map)map.set(id,arr.filter(x=>x!==t.id));redraw();});}button30(area,'新增標籤',()=>{tags.push({id:crypto.randomUUID(),name:'新標籤',color:'#eadcff',visible:true,tab:true});redraw();});const sel=element30('select',null,area);for(const t of tags){const op=element30('option',t.name,sel);op.value=t.id;}const g=grid30(area);const checks=[];for(const c of p.cards||[]){const tile=tile30(g,c,'已標籤：'+tags.filter(t=>map.get(String(c.id)).includes(t.id)).map(t=>t.name).join('、'));const ck=element30('input',null,tile);ck.type='checkbox';checks.push([c,ck]);}for(const [text,add] of [['勾選卡片加入標籤',true],['勾選卡片移除標籤',false]])button30(area,text,()=>{for(const [c,ck] of checks)if(ck.checked){const id=String(c.id),arr=map.get(id).filter(x=>x!==sel.value);if(add&&sel.value)arr.push(sel.value);map.set(id,arr);}redraw();});}redraw();button30(d,'儲存標籤',async()=>{if(editCards44(getActivePool(),draft=>{draft.tags29=copy44(tags);for(const c of draft.cards)c.tags29=map.get(String(c.id))||[];})){d.close();renderAdminPoolCards();}});}
 function statsMoney30(p){return p.money30||{capacity:(p.cards||[]).reduce((s,c)=>s+Math.max(0,Number(c.price||0))*Number(c.stock??1),0),sold:0,claimed:0,left:0};}
-function remainingCount31(p){const count=p.remainingCount31??p.money30?.left;return count!=null&&Number.isFinite(Number(count))?Math.max(0,Number(count)):(p.cards||[]).reduce((n,c)=>n+remaining30(p,c),0);}
+function remainingCount31(p){const count=p.remainingCount31??p.money30?.left;return count!=null&&Number.isFinite(Number(count))?Math.max(0,Number(count)):(p.cards||[]).reduce((n,c)=>n+remaining30(p,c)*(c.bundleUI19?bundlePhysicalUI19(c):1),0);}
 function moneyText30(p){const m=statsMoney30(p);return `總盤金額 $${m.capacity}｜現在賣出的價格 $${m.sold}｜剩餘實體 ${m.left} 張`+(m.rareQty===undefined?'':`｜稀有盲包 ${m.rareQty}｜普通盲包 ${m.normalQty}｜抽抽樂 ${m.drawQty}｜盲包／抽抽樂合計 ${m.rareQty+m.normalQty+m.drawQty}｜差額 ${m.left-m.rareQty-m.normalQty-m.drawQty}`);}
 const bannerBase30=renderPoolSelectorAndBanner;renderPoolSelectorAndBanner=function(){bannerBase30();const p=getActivePool(),b=document.getElementById('poolClosedBanner');if(stage30(p)>=3&&!p.failed){b.classList.remove('hidden');b.textContent=stageNames30[stage30(p)];}const box=document.getElementById('poolSellStats');const legacyBox=document.getElementById('buyerMoney30');if(legacyBox)legacyBox.remove();let btn=document.getElementById('remainingButton30');if(!btn){btn=button30(box.parentElement,'購買剩餘商品／修改綁物',()=>remainingDialog30(getActivePool()));btn.id='remainingButton30';}btn.hidden=stage30(p)!==3||p.failed||p.dealStatus==='failed';btn.style.display=btn.hidden?'none':'';if(!btn.hidden){btn.textContent='🛒 新客購買剩餘商品／原客修改綁物';document.getElementById('poolStatusBadge').textContent='🟢 剩餘商品先確認先得';b.textContent='第三階段：新客可直接購買剩餘商品，原客可修改綁物。';}};
 const closedBase30=isPoolClosedForBuying;isPoolClosedForBuying=function(p){return closedBase30(p)||stage30(p)>=3||!!(p.deadline&&Date.now()>=Number(p.deadline));};
@@ -3540,10 +3549,10 @@ function cardBindReqUI13(c,i){const v=c?.bindReq;if(v!==undefined&&v!==null&&v!=
 function mainBindRequiredUI13(p,main){const cards=new Map((p.cards||[]).map(c=>[String(c.id),c]));return (main||[]).reduce((n,i)=>n+Number(i.qty)*cardBindReqUI13(cards.get(String(i.cardId)),i),0);}
 function savedBindUI6(p,o,main){let required=mainBindRequiredUI13(p,main),covered=(main||[]).reduce((n,i)=>n+(i.isBind?Number(i.qty):0),0)+addonUnits33(p,o?.addon||{});const extras=o?.extraCards25||[],strict=extras.some(i=>i.extraRuleUI6);for(const i of extras){const m=extraBindingUI6(i,(p.cards||[]).find(c=>String(c.id)===String(i.cardId)),strict);required+=m.required;covered+=m.covered;}return {required,covered};}
 function previewBindUI6(p,o,proposed,addon){let required=mainBindRequiredUI13(p,o?.wonItems),covered=(o?.wonItems||[]).reduce((n,i)=>n+(i.isBind?Number(i.qty):0),0)+addonUnits33(p,addon);const strict=proposed.some(x=>{const prev=(o?.extraCards25||[]).find(i=>String(i.cardId)===String(x.cardId));return prev?.extraRuleUI6||Number(x.qty)>Number(prev?.qty||0);});for(const x of proposed){const c=p.cards.find(c=>String(c.id)===String(x.cardId)),q=Number(x.qty||0),prev=(o?.extraCards25||[]).find(i=>String(i.cardId)===String(x.cardId));if(!c||!q)continue;const legacy=prev?Math.max(0,Math.min(q,Number(prev.extraRuleUI6?prev.legacyBindQtyUI6||0:prev.qty||0))):0;required+=(q-legacy)*(c.isHot?cardBindReqUI13(c,prev):0);covered+=c.isHot?(strict?0:legacy):q;}return {required,covered,missing:Math.max(0,required-covered)};}
-function extraLabelUI6(c){return c.isHot?'熱門卡｜'+(Number(c.bindReq||0)>0?'需綁 '+Number(c.bindReq)+' 張':'免綁'):'綁卡（每張抵扣 1）';}
+function extraLabelUI6(c){return c.bundleUI19?'組合不可拆｜'+(Number(c.bindReq||0)>0?'每組需綁 '+Number(c.bindReq)+' 張':'免綁'):c.isHot?'熱門卡｜'+(Number(c.bindReq||0)>0?'需綁 '+Number(c.bindReq)+' 張':'免綁'):'綁卡（每張抵扣 1）';}
 function bindLabelUI6(m,soldOut,ownerWaived=false){const missing=Math.max(0,m.required-m.covered);if(!m.required)return '免綁（應綁 0 張）'+(m.covered?'｜已選可抵扣 '+m.covered+' 張':'');return '應綁 '+m.required+' 張｜已抵扣 '+m.covered+' 張｜'+(missing?(ownerWaived?'老闆已同意免補 '+missing+' 張（尚需 0 張）':soldOut?'全盤實體售罄，免補（尚需 0 張）':'尚需綁 '+missing+' 張'):'綁物已滿足（尚需 0 張）');}
 function savedBindLabelUI13(p,o,main){const count=p.remainingCount31??p.money30?.left;const soldOut=stage30(p)>=3&&(p.cards||[]).length>0&&count!=null&&Number(count)===0;return bindLabelUI6(savedBindUI6(p,o,main),soldOut,!!o.ownerWaivedUI16);}
-async function remainingDialog30(p,o,focusCard){if(!p)return alert('找不到盤別，請重新選擇');if(stage30(p)!==3||p.failed||p.dealStatus==='failed')return alert('目前未開放剩餘商品');const poolId=p.id,orderId=o?.id;if(sessionRole!=='buyer'){const d=dialog30('登入或註冊後購買'),phone=element30('input',null,d),pin=element30('input',null,d);phone.placeholder='手機號碼';phone.type='tel';phone.inputMode='numeric';pin.placeholder='4 位 PIN';pin.type='password';pin.inputMode='numeric';element30('p','新客請輸入手機號碼、自訂四位 PIN 後按新客註冊；已有帳號請登入。',d);for(const [a,t] of [['buyerLogin','登入'],['register','新客註冊']])button30(d,t,async()=>{const ph=phone.value.trim(),pw=pin.value.trim();if(!/^09\d{8}$/.test(ph)||!/^\d{4}$/.test(pw))return alert('請輸入 10 碼手機號碼與 4 位 PIN');await authenticate(a,ph,pw);d.close();await remainingDialog30(p,o,focusCard);});return;}const data=await api({action:'remainingOffer36',token:sessionToken,poolId,orderId});p=data.pool;o=data.order;const imageMap=new Map(ARCHIVE_CARDS_307.map(c=>[c.code,c.image]));for(const c of p.cards||[])if(!c.image)c.image=ACTIVITY_IMAGE_MAP_311[String(c.code||'').trim().toUpperCase()]||imageMap.get(c.code)||'';const d=dialog30(o?'確認訂單／選擇綁物及加購':'新客人購買剩餘商品'),append=!!(o?.appendOnly30||o?.addonConfirmed),cardOnly44=!!(o?.addonConfirmed&&!o?.appendOnly30),a=normalizeAddon27(o?.addon||{}),fields=[],hint=element30('p',o?(o.addonConfirmed?'已確認的訂單可追加商品，不可減少原有商品。':'請核對應綁張數；若已滿足綁卡需求且不加購，直接按下方「確認訂單」。'):'請選擇要購買的卡片與玩法。',d),filterRow=element30('div',null,d),g=grid30(d);let name,social,platform,note;if(!o){name=element30('input',null,d);name.placeholder='買家暱稱';social=element30('input',null,d);social.placeholder='社群名稱';platform=element30('input',null,d);platform.placeholder='聯絡平台';const stepPhone=document.getElementById('buyerPhone').value.trim();if(!stepPhone||stepPhone===sessionPhone){name.value=document.getElementById('buyerNickname').value.trim();social.value=document.getElementById('buyerSocialName').value.trim();platform.value=document.getElementById('buyerPlatform').value;}element30('p','社群名稱或暱稱至少填寫一項，作為公開買家顯示名稱；勿填手機號碼。',d);element30('label','給老闆的備註（選填）',d);note=element30('textarea',null,d);note.maxLength=1000;}for(const c of data.cards){const old=(o?.extraCards25||[]).find(i=>String(i.cardId)===String(c.id));if(!c.available&&!old)continue;const pc=p.cards.find(x=>String(x.id)===String(c.id))||c,t=tile30(g,pc,'$'+c.price+'｜可選 '+c.available+' 張｜'+extraLabelUI6(pc));const i=number30(t,old?.qty||0,(append||(o&&!o.new30&&!partial45(o)))?(old?.qty||0):0,c.available);if(String(c.id)===String(focusCard)&&c.available>Number(i.value))i.value=Number(i.value)+1;fields.push([c,i,t,pc]);}const fsel=[];for(const [label,key] of [['彈數','seriesName'],['組別','setId']]){const sel=element30('select',null,filterRow);const all=element30('option','全部'+label,sel);all.value='';for(const v of [...new Set(fields.map(x=>x[3][key]).filter(Boolean))]){const op=element30('option',v,sel);op.value=v;}fsel.push([sel,key]);sel.onchange=()=>{for(const [c,i,t,pc] of fields)t.hidden=fsel.some(([s,k])=>s.value&&s.value!==pc[k]);};}const addFields=gameFields33(d,p,a,append,()=>update(),false,o);if(cardOnly44)element30('p','第一次已確認：可追加剩餘卡片及綁物，不可減少既有商品；老闆開始核對後停止追加。',d);const sum=element30('p','',d),getAddon=()=>readFields33(addFields),proposed=()=>fields.filter(([c,i])=>Number(i.value)>0).map(([c,i])=>({cardId:c.id,qty:Number(i.value)})),metrics=()=>previewBindUI6(p,o,proposed(),getAddon()),sold=()=>data.cards.length>0&&data.cards.every(c=>(proposed().find(i=>String(i.cardId)===String(c.id))?.qty||0)>=Number(c.available));const waived=()=>{if(!o?.ownerWaivedUI16)return false;const next={...o,extraCards25:proposed().map(i=>{const old=(o.extraCards25||[]).find(x=>String(x.cardId)===String(i.cardId));return {...old,...i};}),addon:getAddon()};return bindingInputsUI16(p,next)===bindingInputsUI16(p,o);};const total=()=> (o?.wonItems||[]).reduce((s,i)=>s+Number(i.qty)*Number(i.price),0)+fields.reduce((s,[c,i])=>s+Number(i.value)*Number(c.price),0)+cost35(p,getAddon(),o)+Number(o?.adjustment30||0);const update=()=>{const m=metrics();sum.textContent='選購卡片 '+fields.reduce((n,[c,i])=>n+Number(i.value),0)+' 張｜'+bindLabelUI6(m,sold(),waived())+'｜總金額 $'+Math.max(0,total());sum.style.color=m.missing&&!sold()&&!waived()?'#b91c1c':'#166534';};for(const i of [...fields.map(x=>x[1]),...addFields.map(x=>x[1])])i.oninput=update;update();const requestId=crypto.randomUUID();button30(d,o?(o.addonConfirmed?'確認加購／更新訂單':'確認訂單（完成本輪）'):'確認購買／送出訂單',async()=>{if(!o&&formatBuyerAlias(social?.value,sessionPhone,name?.value).text==='匿名買家'){social?.focus();return alert('請在此購買視窗填寫社群名稱或暱稱，單字也可以；勿填手機號碼。');}if(fields.some(([c,i])=>!Number.isSafeInteger(Number(i.value))||Number(i.value)<Number(i.min)||Number(i.value)>Number(i.max))||addFields.some(([g,i])=>!Number.isSafeInteger(Number(i.value))||Number(i.value)<Number(i.min)||Number(i.value)>Number(i.max)))return alert('請輸入有效的數量');const m=metrics();if(m.missing&&!sold()&&!waived())return alert('綁物不足，還需要 '+m.missing+' 張；如老闆同意免補，請聯絡老闆代為確認。');if(!confirm(sum.textContent+'\n確認後仍可在老闆開始核對前加購剩餘卡片，但不能自行減少原有商品。'))return;const payload={action:o?'adjustAddon':'remainingBuy30',poolId:p.id,orderId:o?.id,nickname:name?.value||'',socialName:social?.value||'',platform:platform?.value||'',buyerNote45:note?.value||'',requestId,round:p.round30||1,extraCards25:fields.filter(([c,i])=>Number(i.value)>0).map(([c,i])=>({cardId:c.id,qty:Number(i.value)})),addon:getAddon()};if(await postToCloud(payload)){d.close();try{renderAll();}catch(e){console.warn(e);}if(document.getElementById('lookupModal').classList.contains('open')===true)executeOrderLookup();else alert('已確認訂單，可使用手機及 PIN 查單。');}},false,'btn btn-purple confirm-order-ui16');}
+async function remainingDialog30(p,o,focusCard){if(!p)return alert('找不到盤別，請重新選擇');if(stage30(p)!==3||p.failed||p.dealStatus==='failed')return alert('目前未開放剩餘商品');const poolId=p.id,orderId=o?.id;if(sessionRole!=='buyer'){const d=dialog30('登入或註冊後購買'),phone=element30('input',null,d),pin=element30('input',null,d);phone.placeholder='手機號碼';phone.type='tel';phone.inputMode='numeric';pin.placeholder='4 位 PIN';pin.type='password';pin.inputMode='numeric';element30('p','新客請輸入手機號碼、自訂四位 PIN 後按新客註冊；已有帳號請登入。',d);for(const [a,t] of [['buyerLogin','登入'],['register','新客註冊']])button30(d,t,async()=>{const ph=phone.value.trim(),pw=pin.value.trim();if(!/^09\d{8}$/.test(ph)||!/^\d{4}$/.test(pw))return alert('請輸入 10 碼手機號碼與 4 位 PIN');await authenticate(a,ph,pw);d.close();await remainingDialog30(p,o,focusCard);});return;}const data=await api({action:'remainingOffer36',token:sessionToken,poolId,orderId});p=data.pool;o=data.order;const imageMap=new Map(ARCHIVE_CARDS_307.map(c=>[c.code,c.image]));for(const c of p.cards||[])if(!c.image)c.image=ACTIVITY_IMAGE_MAP_311[String(c.code||'').trim().toUpperCase()]||imageMap.get(c.code)||'';const d=dialog30(o?'確認訂單／選擇綁物及加購':'新客人購買剩餘商品'),append=!!(o?.appendOnly30||o?.addonConfirmed),cardOnly44=!!(o?.addonConfirmed&&!o?.appendOnly30),a=normalizeAddon27(o?.addon||{}),fields=[],hint=element30('p',o?(o.addonConfirmed?'已確認的訂單可追加商品，不可減少原有商品。':'請核對應綁張數；若已滿足綁卡需求且不加購，直接按下方「確認訂單」。'):'請選擇要購買的卡片與玩法。',d),filterRow=element30('div',null,d),g=grid30(d);let name,social,platform,note;if(!o){name=element30('input',null,d);name.placeholder='買家暱稱';social=element30('input',null,d);social.placeholder='社群名稱';platform=element30('input',null,d);platform.placeholder='聯絡平台';const stepPhone=document.getElementById('buyerPhone').value.trim();if(!stepPhone||stepPhone===sessionPhone){name.value=document.getElementById('buyerNickname').value.trim();social.value=document.getElementById('buyerSocialName').value.trim();platform.value=document.getElementById('buyerPlatform').value;}element30('p','社群名稱或暱稱至少填寫一項，作為公開買家顯示名稱；勿填手機號碼。',d);element30('label','給老闆的備註（選填）',d);note=element30('textarea',null,d);note.maxLength=1000;}for(const c of data.cards){const old=(o?.extraCards25||[]).find(i=>String(i.cardId)===String(c.id));if(!c.available&&!old)continue;const pc=p.cards.find(x=>String(x.id)===String(c.id))||c,t=tile30(g,pc.bundleUI19?{...pc,bundlePoolUI19:p}:pc,'$'+c.price+(pc.bundleUI19?'／組':'')+'｜可選 '+c.available+(pc.bundleUI19?' 組':' 張')+'｜'+extraLabelUI6(pc));const i=number30(t,old?.qty||0,(append||(o&&!o.new30&&!partial45(o)))?(old?.qty||0):0,c.available);if(String(c.id)===String(focusCard)&&c.available>Number(i.value))i.value=Number(i.value)+1;fields.push([c,i,t,pc]);}const fsel=[];for(const [label,key] of [['彈數','seriesName'],['組別','setId']]){const sel=element30('select',null,filterRow);const all=element30('option','全部'+label,sel);all.value='';for(const v of [...new Set(fields.map(x=>x[3][key]).filter(Boolean))]){const op=element30('option',v,sel);op.value=v;}fsel.push([sel,key]);sel.onchange=()=>{for(const [c,i,t,pc] of fields)t.hidden=fsel.some(([s,k])=>s.value&&s.value!==pc[k]);};}const addFields=gameFields33(d,p,a,append,()=>update(),false,o);if(cardOnly44)element30('p','第一次已確認：可追加剩餘卡片及綁物，不可減少既有商品；老闆開始核對後停止追加。',d);const sum=element30('p','',d),getAddon=()=>readFields33(addFields),proposed=()=>fields.filter(([c,i])=>Number(i.value)>0).map(([c,i])=>({cardId:c.id,qty:Number(i.value)})),metrics=()=>previewBindUI6(p,o,proposed(),getAddon()),sold=()=>data.cards.length>0&&data.cards.every(c=>(proposed().find(i=>String(i.cardId)===String(c.id))?.qty||0)>=Number(c.available));const waived=()=>{if(!o?.ownerWaivedUI16)return false;const next={...o,extraCards25:proposed().map(i=>{const old=(o.extraCards25||[]).find(x=>String(x.cardId)===String(i.cardId));return {...old,...i};}),addon:getAddon()};return bindingInputsUI16(p,next)===bindingInputsUI16(p,o);};const total=()=> (o?.wonItems||[]).reduce((s,i)=>s+Number(i.qty)*Number(i.price),0)+fields.reduce((s,[c,i])=>s+Number(i.value)*Number(c.price),0)+cost35(p,getAddon(),o)+Number(o?.adjustment30||0);const update=()=>{const m=metrics();sum.textContent='選購卡片 '+fields.reduce((n,[c,i])=>n+Number(i.value),0)+' 張｜'+bindLabelUI6(m,sold(),waived())+'｜總金額 $'+Math.max(0,total());sum.style.color=m.missing&&!sold()&&!waived()?'#b91c1c':'#166534';};for(const i of [...fields.map(x=>x[1]),...addFields.map(x=>x[1])])i.oninput=update;update();const requestId=crypto.randomUUID();button30(d,o?(o.addonConfirmed?'確認加購／更新訂單':'確認訂單（完成本輪）'):'確認購買／送出訂單',async()=>{if(!o&&formatBuyerAlias(social?.value,sessionPhone,name?.value).text==='匿名買家'){social?.focus();return alert('請在此購買視窗填寫社群名稱或暱稱，單字也可以；勿填手機號碼。');}if(fields.some(([c,i])=>!Number.isSafeInteger(Number(i.value))||Number(i.value)<Number(i.min)||Number(i.value)>Number(i.max))||addFields.some(([g,i])=>!Number.isSafeInteger(Number(i.value))||Number(i.value)<Number(i.min)||Number(i.value)>Number(i.max)))return alert('請輸入有效的數量');const m=metrics();if(m.missing&&!sold()&&!waived())return alert('綁物不足，還需要 '+m.missing+' 張；如老闆同意免補，請聯絡老闆代為確認。');if(!confirm(sum.textContent+'\n確認後仍可在老闆開始核對前加購剩餘卡片，但不能自行減少原有商品。'))return;const payload={action:o?'adjustAddon':'remainingBuy30',poolId:p.id,orderId:o?.id,nickname:name?.value||'',socialName:social?.value||'',platform:platform?.value||'',buyerNote45:note?.value||'',requestId,round:p.round30||1,extraCards25:fields.filter(([c,i])=>Number(i.value)>0).map(([c,i])=>({cardId:c.id,qty:Number(i.value)})),addon:getAddon()};if(await postToCloud(payload)){d.close();try{renderAll();}catch(e){console.warn(e);}if(document.getElementById('lookupModal').classList.contains('open')===true)executeOrderLookup();else alert('已確認訂單，可使用手機及 PIN 查單。');}},false,'btn btn-purple confirm-order-ui16');}
 function editClosedAddon(id,poolId){const p=appState.pools.find(p=>String(p.id)===String(poolId));return remainingDialog30(p,byId30(p,id));}
 const lookupBase30=lookup29;renderLookupResults=function(phone,pin){lookupBase30(phone,pin);const area=document.getElementById('lookupResultsArea');if(sessionRole!=='buyer'||sessionPhone!==phone)return;for(const p of appState.pools){const os=poolOrders30(p).filter(o=>o.phone===phone);if(!os.length)continue;const box=element30('section',null,area);box.className='order-card-box';const stage=stage30(p);element30('h3',p.name+'｜'+stageNames30[stage],box);element30('p',stageNames30.slice(1).map((s,i)=>(i+1<stage?'✓ ':i+1===stage?'▶ ':'○ ')+s).join(' → '),box);for(const o of os){element30('p','單號 '+o.id+'｜'+(o.final30?'已最終確認':o.addonConfirmed?'已完成本輪修改':'尚未確認')+'｜$'+Number(o.totalAmount||0),box);button30(box,'查看選購卡圖',()=>cardsDialog30(p,o));if(stage===1&&!isPoolClosedForBuying(p))button30(box,'新增卡片／修改數量',()=>editItemsDialog30(p,o));if(stage===3)confirmOrderButtonUI16(box,p,o);if(showAmountChangeUI16(p,o)&&stage>=4){const c=element30("p","老闆修改金額 $"+o.amountChange30.before+" → $"+o.amountChange30.after,box);c.style.cssText="color:#b91c1c;font-weight:900";}if(o.change29&&stage>=4){const change=element30('p','老闆修改：'+addonLabel27(o.change29.before)+' → '+addonLabel27(o.change29.after)+'｜$'+o.change29.beforeTotal+' → $'+o.change29.afterTotal,box);change.style.cssText='color:#b91c1c;font-weight:900';}if(stage===5&&!o.final30){for(const [a,t] of [['accept30','確定最終訂單'],['reject30','取消整筆訂單']])button30(box,t,async()=>{if(!confirm(a==='reject30'?'確定要取消整筆訂單嗎？全部得標卡、加購及盲物都會取消，卡片釋出，不可復原。':'確定最終訂單及金額 $'+o.totalAmount+'？'))return;if(await postToCloud({action:a,poolId:p.id,orderId:o.id,round:p.round30||1}))executeOrderLookup();},false,a==='reject30'?'btn btn-danger':'btn btn-purple');}}}};
 function recalcPool29(p){/* Locking is not settlement; the GAS allocates when first settlement is confirmed. */}
@@ -3635,7 +3644,7 @@ const orders35Base=renderAdminOrders;renderAdminOrders=function(){orders35Base()
 function pricePaid37(p,id){return (appState.ordersByPool[p.id]||[]).some(o=>(o.paidDeposit||o.paidBalance||o.shipped)&&(stage30(p)>=3?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[]).some(i=>String(i.cardId)===String(id)));}
 function paidEstimate37(p,o,total){if(!o.paidDeposit&&!o.paidBalance)return 0;const ref=o.paidReference37;if(ref&&ref.deposit===!!o.paidDeposit&&ref.balance===!!o.paidBalance&&Number.isFinite(ref.amount))return ref.amount;return o.paidBalance?total:Number.isFinite(o.paidDepositAmountUI10)?o.paidDepositAmountUI10:depositAmountUI10(p,total);}
 function balanceText37(p,o,total){const n=total-paidEstimate37(p,o,total);return n<0?'應退款估算 $'+(-n):'尚需付款估算 $'+n;}
-function priceDialog37(p,id){if(sessionRole!=='admin')return;p=draftPool44(p);const c=(p.cards||[]).find(c=>String(c.id)===String(id));if(!c)return alert('找不到卡片');const expectedPrice=Number(c.price||0),draft=draftPrice43('card',p.id,id),d=dialog30('修改本盤卡片金額'),i=number30(d,draft?.price??expectedPrice,0,10000000);element30('p',c.name+'｜雲端原價 $'+expectedPrice,d);element30('p','先暫存，不會改動客人訂單。全部改完再一次同步。',d);if(stage30(p)===5||stage30(p)===6)element30('p','受改價影響的買家需重新確認金額。',d);if(pricePaid37(p,id))element30('p','已有付款／出貨紀錄，補退款需人工核對。',d).style.color='#b91c1c';button30(d,'暫存價格',()=>{const price=Number(i.value);if(i.value.trim()===''||!Number.isSafeInteger(price)||price<0||price>10000000)return alert('請輸入有效整數單價');if(editCards44(getActivePool(),draft=>{const c=draft.cards.find(c=>String(c.id)===String(id));if(!c)throw Error('找不到卡片');c.price=price;})){d.close();renderAdminPoolCards();}},false,'btn btn-purple');}
+function priceDialog37(p,id){if(sessionRole!=='admin')return;p=draftPool44(p);const c=(p.cards||[]).find(c=>String(c.id)===String(id));if(!c)return alert('找不到卡片');const expectedPrice=Number(c.price||0),draft=draftPrice43('card',p.id,id),d=dialog30('修改本盤卡片金額'),i=number30(d,draft?.price??expectedPrice,0,10000000);element30('p',c.name+'｜雲端原價 $'+expectedPrice,d);element30('p',stage30(p)>=3?'此為全卡改價，正式同步後可能修改已購訂單金額。若只想調整未售商品，請改用「修改剩餘設定」。':'先暫存，不會改動客人訂單。全部改完再一次同步。',d);if(stage30(p)===5||stage30(p)===6)element30('p','受改價影響的買家需重新確認金額。',d);if(pricePaid37(p,id))element30('p','已有付款／出貨紀錄，補退款需人工核對。',d).style.color='#b91c1c';button30(d,'暫存價格',()=>{const price=Number(i.value);if(i.value.trim()===''||!Number.isSafeInteger(price)||price<0||price>10000000)return alert('請輸入有效整數單價');if(editCards44(getActivePool(),draft=>{const c=draft.cards.find(c=>String(c.id)===String(id));if(!c)throw Error('找不到卡片');c.price=price;})){d.close();renderAdminPoolCards();}},false,'btn btn-purple');}
 
 
 function editOrder39(id){const p=getActivePool(),o=byId30(p,id),stage=stage30(p);if(!o)return alert('找不到訂單');const draft=draftPrice43('order',p.id,id),d=dialog30('修改訂單｜'+id),paid=!!(o.paidDeposit||o.paidBalance||o.shipped),before=Number(o.totalAmount??o.settledTotal??o.trialTotal??0),fields=[],oldPrices={...(o.prices35||{})};element30('p','目前金額 $'+before+'｜'+stageNames30[stage],d);if(paid)element30('p','已有付款或出貨標記，補款／退款須人工核對。',d).style.color='#b91c1c';for(const g of games33(p)){const q=gameQty33(o.addon||{},g.id);if(!q&&!g.enabled)continue;const t=element30('section',null,d);element30('strong',g.name+' ×'+q,t);element30('label','本客人單價',t);fields.push([g,number30(t,draft?.prices35?.[g.id]??price35(p,o,g.id),0,10000000)]);}const estimate=element30('p','',d);element30('label','指定訂單總額（留空則依新單價自動計算）',d);const amount=element30('input',null,d);amount.type='number';amount.min='0';amount.step='1';amount.placeholder='自動計算';if(draft?.amount!==undefined)amount.value=String(draft.amount);const update=()=>estimate.textContent='依玩法新單價估算 $'+Math.max(0,before+fields.reduce((n,[g,i])=>n+gameQty33(o.addon||{},g.id)*(Number(i.value)-price35(p,o,g.id)),0));for(const [g,i] of fields)i.oninput=update;update();if(stage===4&&!pricePending43())button30(d,'修改玩法數量及單價',()=>{d.close();adminAddon29(id);});if(stage===5||stage===6)element30('p','改價後該買家需重新最終確認。',d);if(stage===7)element30('p','正式成單及付款、出貨標記不會撤銷；僅更新單價和金額。',d);element30('p','先暫存；全部改完再按後台的儲存改價並同步雲端。',d);button30(d,'暫存金額／單價',async()=>{const prices={...oldPrices};for(const [g,i] of fields){const v=Number(i.value);if(i.value.trim()===''||!Number.isSafeInteger(v)||v<0||v>10000000)return alert('單價格式錯誤');prices[g.id]=v;}const v=amount.value.trim()===''?undefined:Number(amount.value);if(v!==undefined&&(!Number.isSafeInteger(v)||v<0))return alert('總額格式錯誤');if(queuePrice43('order',p,{orderId:o.id,prices35:prices,expectedPrices:oldPrices,expectedTotal:before,amount:v},o.alias||o.socialName||o.id)){d.close();renderAdminOrders();}},false,'btn btn-purple');}
@@ -3713,7 +3722,7 @@ function gateTile46(p,t,d,fn){const b=element30('button',null,p);b.className='ms
 function home46Legacy(){const x=gate46('🌷 秘密偶像公主排拆平台','請選擇您要進入的區域');gateTile46(x,'🛍️ 客人區','選擇老闆、填寫基本資料、選盤、喊單及查單',()=>sellerGate46('customer'));gateTile46(x,'👑 老闆區','選擇老闆、輸入密碼、進入專屬後台',()=>sellerGate46('admin'));}
 function sellerGate46Legacy(a){const x=gate46('選擇老闆',a==='customer'?'請選擇欲購買的賣場':'請選擇您要管理的賣場',home46);for(const s of SELLERS46)gateTile46(x,s.logo+' '+s.name,'進入'+(a==='customer'?'賣場':'後台'),()=>location.href=pageUrl46(s.id,a));}
 function poolGate46(){if(!ready){alert('尚未完成雲端同步，請按立即同步後再試');return;}const x=gate46('🎀 '+seller46.name+'｜選擇盤別',appState.pools.some(p=>p.id!=='empty48'&&!p.draft48)?'請選擇欲查看的盤別':'目前尚無公開盤別',()=>{document.body.classList.remove('ms46-gate');});gateTile46(x,'🔎 查詢我的訂單','僅顯示 '+seller46.name+' 的各盤訂單',()=>{lookupReturn51=true;document.body.classList.remove('ms46-gate');openLookupModal();});for(const p of appState.pools.filter(p=>p.id!=='empty48'&&!p.draft48))gradientTileUI10(gateTile46(x,p.name,p.failed?'已流團':p.settled?'已成單':p.locked?'已鎖定／查看':'查看盤別與卡片',()=>{document.body.classList.remove('ms46-gate','ms46-profile');changeActivePool(p.id);window.scrollTo(0,0);}),p.gradientUI10||sellerGradientUI10());}
-function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI16';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI17｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const next=button30(panel,'下一步：選擇盤別 →',()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('請填寫社群名稱、10 碼手機號碼及 4 位 PIN');rememberProfile46();poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();}}
+function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI19';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI19｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const next=button30(panel,'下一步：選擇盤別 →',()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('請填寫社群名稱、10 碼手機號碼及 4 位 PIN');rememberProfile46();poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();}}
 window.addEventListener('beforeunload',e=>{if(pricePending43()||cloudWritePendingCount||submitting||poolCardDeleteBusy||deleteBatch.length){e.preventDefault();e.returnValue='';}});
 
 // V48 management portal and original V46 integration.
@@ -4050,7 +4059,7 @@ function orderCardsDialog45(p,o,admin){const stage=stage30(p);if(admin?sessionRo
 function adminRemainingRowsUI2(p){return (p.cards||[]).map(c=>({c,left:remaining30(p,c)})).filter(r=>Number.isSafeInteger(r.left)&&r.left>0);}
 function adminRemainingPayloadUI2(p,o,fields){const extra=new Map(awardCounts45(o.extraCards25).map(i=>[i.cardId,i.qty]));for(const [c,qty,left] of fields){if(!Number.isSafeInteger(qty)||qty<0||qty>left)throw Error('加購數量超過剩餘庫存');if(qty){const id=String(c.id);extra.set(id,(extra.get(id)||0)+qty);}}return {main:awardCounts45(o.wonItems),extra:Array.from(extra,([cardId,qty])=>({cardId,qty}))};}
 function zoomAdminPhotoUI3(src,name){const z=dialog30(name||'卡片大圖');z.style.width='min(460px,94vw)';const im=element30('img',null,z);im.alt=name||'卡圖';im.src=src;im.style.cssText='display:block;width:100%;max-height:72vh;object-fit:contain;margin-top:8px';}
-function adminPhotoTileUI3(grid,c,price,left){const t=element30('div',null,grid);t.className='ui3-photo-tile';const im=element30('img',null,t);im.src=c.image||DEFAULT_POSTER_SVG;im.alt=c.name||c.code||'卡圖';im.loading='lazy';im.onerror=()=>{im.onerror=null;im.src=DEFAULT_POSTER_SVG;};im.onclick=()=>zoomAdminPhotoUI3(im.src,im.alt);im.tabIndex=0;im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();im.click();}};element30('strong',[c.code,c.name].filter(Boolean).join(' ')||'未命名卡片',t);element30('div','剩餘 '+left+' 張',t).className='ui3-stock';element30('div','$'+price,t).className='ui3-price';const ctl=element30('div',null,t);ctl.className='ui3-qty';const minus=element30('button','−',ctl);minus.type='button';minus.setAttribute('aria-label','減少 '+im.alt);const i=element30('input',null,ctl);i.type='number';i.inputMode='numeric';i.min=0;i.max=left;i.step=1;i.value=0;i.setAttribute('aria-label',im.alt+' 本次新增張數');const plus=element30('button','＋',ctl);plus.type='button';plus.setAttribute('aria-label','增加 '+im.alt);const normalize=()=>{let n=Math.max(0,Math.min(left,Math.floor(Number(i.value)||0)));i.value=n;t.classList.toggle('ui3-selected',n>0);minus.disabled=n===0;plus.disabled=n===left;return n;};const change=delta=>{i.value=Number(i.value||0)+delta;normalize();i.dispatchEvent(new Event('input'));};minus.onclick=()=>change(-1);plus.onclick=()=>change(1);normalize();return {t,i,normalize};}
+function adminPhotoTileUI3(grid,c,price,left){const t=element30('div',null,grid);t.className='ui3-photo-tile';const im=element30('img',null,t);im.src=c.image||DEFAULT_POSTER_SVG;im.alt=c.name||c.code||'卡圖';im.loading='lazy';im.onerror=()=>{im.onerror=null;im.src=DEFAULT_POSTER_SVG;};im.onclick=()=>zoomAdminPhotoUI3(im.src,im.alt);im.tabIndex=0;im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();im.click();}};if(c.bundleUI19){im.style.display='none';bundlePictureDOMUI19(t,c);}element30('strong',c.bundleUI19?bundleTitleUI19(c):[c.code,c.name].filter(Boolean).join(' ')||'未命名卡片',t);element30('div','剩餘 '+left+(c.bundleUI19?' 組':' 張'),t).className='ui3-stock';element30('div','$'+price+(c.bundleUI19?'／組':''),t).className='ui3-price';const ctl=element30('div',null,t);ctl.className='ui3-qty';const minus=element30('button','−',ctl);minus.type='button';minus.setAttribute('aria-label','減少 '+im.alt);const i=element30('input',null,ctl);i.type='number';i.inputMode='numeric';i.min=0;i.max=left;i.step=1;i.value=0;i.setAttribute('aria-label',im.alt+' 本次新增張數');const plus=element30('button','＋',ctl);plus.type='button';plus.setAttribute('aria-label','增加 '+im.alt);const normalize=()=>{let n=Math.max(0,Math.min(left,Math.floor(Number(i.value)||0)));i.value=n;t.classList.toggle('ui3-selected',n>0);minus.disabled=n===0;plus.disabled=n===left;return n;};const change=delta=>{i.value=Number(i.value||0)+delta;normalize();i.dispatchEvent(new Event('input'));};minus.onclick=()=>change(-1);plus.onclick=()=>change(1);normalize();return {t,i,normalize};}
 // UI4: presentation only; use saved bill and authoritative ranking independently.
 function orderMoneyUI4(p,o,buyer=false){const closed=stage30(p)>=3,hot=hotRankEnabled50(p),saved=hot&&Number.isFinite(o.rankAmountAtClose50),total=closed?getOrderSettledAmount(o):getOrderTrialAmount(o);let rank=null;if(!(closed&&o.new30)){if(closed&&saved)rank=o.rankAmountAtClose50;else if(buyer&&Number.isFinite(o.rankAmount))rank=o.rankAmount;else rank=rankAmount23(p,o);}return {total,rank,totalLabel:closed?'訂單總金額（含加購）':'喊單總金額',rankLabel:closed?(saved?'有效競爭金額（第一次結算）':'有效競爭金額（原始喊單參考）'):'有效競爭金額',note:closed?(o.new30?'結算後新訂單，不參與原排單':saved?'原排單金額保留，加購不重新排單':'未保存首次競爭金額，僅供參考；加購不重新排單'):(hot?'熱卡不計順位，仍正常付款':'依本盤規則計算，非付款金額')};}
 function moneyRankTextUI4(m){return m.rank===null?'不適用': '$'+m.rank;}
@@ -4090,6 +4099,250 @@ async function refreshFinalUI5(){
  try{const d=await api({action:'snapshot',token});if(token!==sessionToken||sessionRole!=='admin')return;if(d.busy||!d.config||!applyCloudSnapshot(d))throw Error('尚未取得最新完整資料');const p=appState.pools.find(x=>String(x.id)===String(pid));if(!p)return;const list=poolOrders30(p);renderAll();alert('已向雲端重新讀取｜'+p.name+'\n最終確認 '+list.filter(o=>o.final30===true).length+'/'+list.length);}
  catch(e){alert('重新讀取未完成：'+e.message+'。沒有更改任何訂單。');}
 }
+// UI18: only the available portion receives the new terms; sold portions keep their original card IDs.
+function remainingTermsUI18(c){return {price:Number(c.price||0),...remainingCardRoleUI14(c)};}
+let editingRemainingUI18=false;
+async function openRemainingSettingsUI18(cardId){
+ if(sessionRole!=='admin'||appState.helper48||appState.master48)return alert('僅本賣場老闆本人可修改剩餘商品設定');
+ if(editingRemainingUI18||pricePending43()||deleteBatch.length||poolCardDeleteBusy||cloudWritePendingCount||refreshPending39)return alert('請先完成卡片、改價或訂單同步');
+ const p=getActivePool(),c=p?.cards?.find(x=>String(x.id)===String(cardId)),stage=p?stage30(p):0;
+ if(!c||stage<3||p.failed||p.dealStatus==='failed'||p.draft48)return alert('目前不可修改剩餘商品');
+ const left=remaining30(p,c);if(left<=0)return alert('此卡已售罄');
+ const terms=remainingTermsUI18(c),expectedRound=Number(p.round30||0),token=sessionToken;
+ const d=dialog30('修改剩餘商品設定');tile30(grid30(d),c,'剩餘 '+left+' 張｜目前 $'+terms.price+'｜'+extraLabelUI6(terms));
+ element30('p','僅調整尚未售出的 '+left+' 張；已得標及已加購的卡片、價格、綁卡規則與訂單確認狀態均不變。',d);
+ element30('label','新單價（NT$／張）',d);
+ const price=number30(d,terms.price,0,10000000);
+ element30('label','剩餘卡片類型',d);
+ const sel=element30('select',null,d);sel.style.cssText='display:block;padding:8px;width:100%;margin:5px 0 12px';
+ for(const [v,l] of [['bind','綁卡（每張可抵扣 1 張）'],['hot','熱門卡（可設定需綁張數，0 = 免綁）']]){const opt=element30('option',l,sel);opt.value=v;}
+ if(c.bundleUI19)sel.querySelector('option[value=bind]').remove();sel.value=c.bundleUI19||terms.isHot?'hot':'bind';
+ const bindBox=element30('div',null,d);element30('label','每張需綁幾張',bindBox);
+ const bind=number30(bindBox,terms.bindReq,0,1000000);
+ const setMode=()=>{bindBox.hidden=sel.value==='bind';};sel.onchange=setMode;setMode();
+ button30(d,'儲存剩餘商品設定',async()=>{
+  if(editingRemainingUI18)return;
+  const isHot=sel.value==='hot',n=Number(price.value),req=isHot?Number(bind.value):0;
+  if(!price.value.trim()||!Number.isSafeInteger(n)||n<0||n>10000000||(isHot&&!bind.value.trim())||!Number.isSafeInteger(req)||req<0||req>1000000)return alert('請輸入有效的單價及需綁張數');
+  if(getActivePool()?.id!==p.id||token!==sessionToken)return alert('盤別或登入已變更，請重新開啟');
+  if(!confirm(c.name+'｜剩餘 '+left+' 張\n新單價 $'+n+'／張｜'+(isHot?(req?'需綁 '+req+' 張':'免綁'):'綁卡（每張抵扣 1）')+'\n不修改任何已購訂單，確定更新？'))return;
+  editingRemainingUI18=true;
+  try{
+   if(await postToCloud({action:'editRemainingOfferUI18',poolId:p.id,cardId:c.id,expectedStage:stage,expectedRound,expectedLeft:left,expectedPrice:terms.price,expectedBindReq:terms.bindReq,expectedIsHot:terms.isHot,price:n,bindReq:req,isHot})){
+    d.close();renderAll();
+   }
+  }finally{editingRemainingUI18=false;}
+ },false,'btn btn-purple');
+}
+
+// UI18: read-only remaining stock poster. The exported fields contain no buyer/order identifiers.
+function remainingPosterRowsUI18(p,orders,cancelled,archiveMap,activityMap){
+ const used=new Map(),excluded=new Set((cancelled||[]).map(o=>String(o.id))),closed=stage30(p)>=3,byId=new Map((p.cards||[]).map(c=>[String(c.id),c]));
+ const sourceImage=c=>{const code=String(c?.code||'');return (c?.image&&c.image!==DEFAULT_POSTER_SVG?c.image:'')||activityMap?.[code.trim().toUpperCase()]||archiveMap?.get(code)||'';};
+ for(const o of orders||[]){if(o.cancelledAt||excluded.has(String(o.id)))continue;
+  for(const i of closed?(o.wonItems||[]).concat(o.extraCards25||[]):o.items||[]){
+   const q=Number(i.qty);if(Number.isSafeInteger(q)&&q>0)used.set(String(i.cardId),(used.get(String(i.cardId))||0)+q);
+  }
+ }
+ return (p.cards||[]).flatMap(c=>{
+  const left=Math.max(0,Number(c.stock??1)-(used.get(String(c.id))||0));
+  if(!Number.isSafeInteger(left)||left<1)return [];
+  const code=String(c.code||''),offer=closed?remainingTermsUI18(c):{price:Number(c.price||0),bindReq:Number(c.bindReq||0),isHot:!!c.isHot,isBind:!!c.isBind};
+  const unit=c.bundleUI19?'組':'張',bundle=c.bundleUI19?c.bundleUI19.members.map(m=>({...m,image:sourceImage(byId.get(String(m.cardId))||m)})):null;
+  return [{name:String(c.bundleUI19?c.bundleUI19.title:c.name||code||'未命名卡片'),code,price:Number(offer.price),left,unit,physical:c.bundleUI19?bundlePhysicalUI19(c):1,image:sourceImage(c),bundle,role:(c.bundleUI19?'不可拆售｜':'')+(offer.isHot?(offer.bindReq?'需綁 '+offer.bindReq+' 張':'免綁'):offer.isBind?'綁卡':'')}];
+ });
+}
+function posterPagesUI18(rows,pageSize=16){const out=[];for(let n=0;n<rows.length;n+=pageSize)out.push(rows.slice(n,n+pageSize));return out;}
+const POSTER_FONT_UI18='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+function posterTextUI18(ctx,text,x,y,maxWidth,fontSize,weight='600',maxLines=1,lineHeight=1.16){
+ const input=String(text||'').replace(/\s+/g,' ').trim();let size=fontSize,lines=[];
+ function wrap(){const result=[];let line='';for(const ch of Array.from(input)){if(line&&ctx.measureText(line+ch).width>maxWidth){result.push(line);line=ch;}else line+=ch;}if(line)result.push(line);return result;}
+ for(;size>=14;size-=2){ctx.font=weight+' '+size+'px '+POSTER_FONT_UI18;lines=wrap();if(lines.length<=maxLines)break;}
+ if(lines.length>maxLines){lines=lines.slice(0,maxLines);let last=lines[maxLines-1];while(last&&ctx.measureText(last+'…').width>maxWidth)last=Array.from(last).slice(0,-1).join('');lines[maxLines-1]=last+'…';}
+ lines.forEach((line,i)=>ctx.fillText(line,x,y+i*Math.max(14,size)*lineHeight));
+ return lines;
+}
+function posterRoundUI18(ctx,x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill();}
+function posterLoadImageUI18(src){
+ return new Promise(resolve=>{
+  if(!src||src===DEFAULT_POSTER_SVG)return resolve(null);
+  let url;try{url=new URL(src,location.href);if(!['https:','http:','data:','blob:'].includes(url.protocol)||url.protocol==='data:'&&!/^data:image\//i.test(src))return resolve(null);}catch(e){return resolve(null);}
+  const im=new Image();let done=false;
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);im.onload=im.onerror=null;if(!value)im.removeAttribute('src');resolve(value);};
+  const timer=setTimeout(()=>finish(null),15000);
+  if(url.protocol==='https:'||url.protocol==='http:')im.crossOrigin='anonymous';
+  im.onload=()=>{try{if(!im.naturalWidth||!im.naturalHeight)return finish(null);const probe=document.createElement('canvas');probe.width=probe.height=1;const ctx=probe.getContext('2d');ctx.drawImage(im,0,0,1,1);ctx.getImageData(0,0,1,1);finish(im);}catch(e){finish(null);}};
+  im.onerror=()=>finish(null);im.src=url.href;
+ });
+}
+function renderRemainingPosterUI18(rows,images,meta){
+ const cols=Math.min(4,Math.max(2,rows.length)),tileW=320,tileH=478,gap=18,pad=30,header=144,footer=50;
+ const canvas=document.createElement('canvas');canvas.width=cols*tileW+(cols-1)*gap+pad*2;canvas.height=header+Math.ceil(rows.length/cols)*(tileH+gap)-gap+footer;
+ const ctx=canvas.getContext('2d');if(!ctx)throw Error('瀏覽器不支援產圖');
+ ctx.textBaseline='top';ctx.textAlign='left';
+ const bg=ctx.createLinearGradient(0,0,canvas.width,canvas.height);bg.addColorStop(0,'#faf1ff');bg.addColorStop(.65,'#fff5fb');bg.addColorStop(1,'#f1eaff');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#713d9b';posterTextUI18(ctx,meta.shop,pad,22,canvas.width-2*pad,24,'700');
+ ctx.fillStyle='#352041';posterTextUI18(ctx,meta.pool+'｜剩餘商品',pad,58,canvas.width-2*pad,38,'800');
+ ctx.fillStyle='#6a526f';posterTextUI18(ctx,meta.count+' 款・'+meta.qty+' 張｜第 '+meta.page+'／'+meta.pages+' 張圖',pad,110,canvas.width-2*pad,22,'500');
+ rows.forEach((row,i)=>{
+  const rowIndex=Math.floor(i/cols),rowCount=Math.min(cols,rows.length-rowIndex*cols),offset=(cols-rowCount)*(tileW+gap)/2;
+  const x=pad+offset+(i%cols)*(tileW+gap),y=header+rowIndex*(tileH+gap);
+  posterRoundUI18(ctx,x,y,tileW,tileH,18,'#ffffff');
+  posterRoundUI18(ctx,x+10,y+10,tileW-20,300,13,'#f9f6fb');
+  const im=images[i];
+  if(row.bundle&&Array.isArray(im)){
+   const co=Math.min(5,Math.ceil(Math.sqrt(im.length))),ro=Math.ceil(im.length/co),cellW=(tileW-24)/co,cellH=296/ro;
+   for(let j=0;j<im.length;j++){
+    const cx=x+12+j%co*cellW,cy=y+12+Math.floor(j/co)*cellH,part=im[j];
+    if(part){const w=part.naturalWidth||part.width,h=part.naturalHeight||part.height,scale=Math.min((cellW-4)/w,(cellH-14)/h),dw=w*scale,dh=h*scale;ctx.drawImage(part,cx+(cellW-dw)/2,cy+(cellH-14-dh)/2,dw,dh);}
+    else{ctx.fillStyle='#887a95';posterTextUI18(ctx,'缺圖',cx+3,cy+3,cellW-6,15,'600');}
+    ctx.fillStyle='#76548a';posterTextUI18(ctx,(im.length<=4?String(row.bundle[j].name||'')+' ':'')+'×'+row.bundle[j].qty,cx+3,cy+cellH-14,cellW-6,14,'700');
+   }
+  }else if(im){
+   const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,scale=Math.min((tileW-30)/w,290/h),dw=w*scale,dh=h*scale;
+   ctx.drawImage(im,x+(tileW-dw)/2,y+10+(300-dh)/2,dw,dh);
+  }else{ctx.fillStyle='#887a95';posterTextUI18(ctx,'卡圖讀取失敗',x+26,y+142,tileW-52,24,'600');}
+  ctx.fillStyle='#352041';posterTextUI18(ctx,row.name,x+15,y+320,tileW-30,26,'700',2,1.12);
+  ctx.fillStyle='#796c82';posterTextUI18(ctx,[row.code,row.role].filter(Boolean).join('｜'),x+15,y+388,tileW-30,20,'500');
+  posterRoundUI18(ctx,x+12,y+422,tileW-24,44,12,'#f1e4fa');
+  ctx.fillStyle='#742a9a';posterTextUI18(ctx,'NT$ '+row.price+(row.bundle?'／組':''),x+23,y+429,190,30,'800');
+  ctx.fillStyle='#5d456d';ctx.textAlign='right';posterTextUI18(ctx,'剩 '+row.left+' '+(row.unit||'張'),x+tileW-23,y+433,95,21,'700');ctx.textAlign='left';
+ });
+ ctx.fillStyle='#77647e';posterTextUI18(ctx,meta.date+'｜'+(meta.closed?'剩餘庫存':'未被喊單庫存')+'，以網站即時狀態為準',pad,canvas.height-36,canvas.width-2*pad,18,'500');
+ return canvas;
+}
+function posterBlobUI18(canvas){return new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(Error('圖片無法輸出，請重試')),'image/png');}catch(e){reject(Error('部分卡圖不允許跨網站匯出，請重試或更換圖片來源'));}});}
+function posterFileUI18(name,page,pages){return String(name||'本盤').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,80)+'_剩餘商品_'+String(page).padStart(2,'0')+'-'+pages+'.png';}
+let posterBusyUI18=false;
+async function exportRemainingPosterUI18(){
+ if(posterBusyUI18)return;
+ if(sessionRole!=='admin'||!sessionToken)return alert('請先登入老闆後台');
+ if(pricePending43()||deleteBatch.length||poolCardDeleteBusy||cloudWritePendingCount||refreshPending39)return alert('請先完成價格、卡片或訂單同步，再產圖');
+ const pid=String(getActivePool()?.id||''),token=sessionToken;
+ if(!pid||pid==='empty48')return alert('請先選擇盤別');
+ posterBusyUI18=true;
+ let d=null,urls=[];
+ try{
+  d=dialog30('剩餘商品｜一鍵產圖');d.style.width='min(860px,94vw)';
+  const previousClose=d.onclose;d.onclose=()=>{for(const url of urls)URL.revokeObjectURL(url);previousClose?.();};
+  const status=element30('p','正在讀取雲端最新庫存與價格…',d);status.setAttribute('role','status');
+  const area=element30('div',null,d);
+  const data=await fetchCloudSnapshot();
+  if(!d.open)return;
+  if(token!==sessionToken||sessionRole!=='admin'||String(getActivePool()?.id)!==pid)throw Error('盤別或登入已變更，請重新產圖');
+  if(data.busy||!data.config||!data.ordersByPool||Number(data.revision)<minAckRevision39||(cloudRevision!==null&&Number(data.revision)<cloudRevision))throw Error('未取得最新完整庫存，請稍後重試');
+  const p=data.config.pools.find(x=>String(x.id)===pid);
+  if(!p||p.failed||p.dealStatus==='failed')throw Error('找不到有效盤別');
+  const rows=remainingPosterRowsUI18(p,data.ordersByPool[pid]||[],data.cancelledByPool?.[pid]||[],new Map(ARCHIVE_CARDS_307.map(c=>[String(c.code),c.image])),ACTIVITY_IMAGE_MAP_311);
+  if(!rows.length){status.textContent='本盤已無剩餘商品。';return;}
+  const pages=posterPagesUI18(rows),qty=rows.reduce((n,r)=>n+r.left*(r.physical||1),0),shop=String(seller46.name||'呷嘎'),date=new Date().toLocaleDateString('zh-TW'),failures=[];
+  for(let i=0;i<pages.length;i++){
+   if(!d.open||sessionToken!==token)return;
+   status.textContent='正在產圖 '+(i+1)+'／'+pages.length+'，請稍候…';
+   const page=pages[i],images=[];
+   for(let n=0;n<page.length;n+=6){images.push(...await Promise.all(page.slice(n,n+6).map(async r=>{if(!r.bundle)return posterLoadImageUI18(r.image);const out=[];for(let j=0;j<r.bundle.length;j+=6)out.push(...await Promise.all(r.bundle.slice(j,j+6).map(m=>posterLoadImageUI18(m.image))));return out;})));if(!d.open||sessionToken!==token)return;}
+   const missing=page.filter((r,n)=>!images[n]||Array.isArray(images[n])&&images[n].some(x=>!x));failures.push(...missing);
+   const canvas=renderRemainingPosterUI18(page,images,{pool:p.name||'本盤',shop,count:rows.length,qty,page:i+1,pages:pages.length,date,closed:stage30(p)>=3});
+   const blob=await posterBlobUI18(canvas);canvas.width=canvas.height=1;
+   if(!d.open||sessionToken!==token)return;
+   const url=URL.createObjectURL(blob);urls.push(url);
+   const panel=element30('section',null,area);panel.style.cssText='border:1px solid #e6d4f4;border-radius:14px;padding:10px;margin:12px 0';
+   element30('strong','第 '+(i+1)+'／'+pages.length+' 張圖'+(missing.length?'｜缺 '+missing.length+' 款卡圖':''),panel);
+   const im=element30('img',null,panel);im.src=url;im.alt='剩餘商品圖第 '+(i+1)+' 頁';im.style.cssText='display:block;width:100%;height:auto;margin:10px 0;border-radius:8px';
+   const a=element30('a',missing.length?'下載 PNG（含缺圖提示）':'下載 PNG',panel);a.href=url;a.download=posterFileUI18(p.name,i+1,pages.length);a.className='btn btn-purple';a.style.display='inline-flex';
+   if(navigator.share&&typeof File==='function'){const file=new File([blob],a.download,{type:'image/png'});if(navigator.canShare?.({files:[file]}))button30(panel,'分享圖片',async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')throw e;}});}
+  }
+  status.textContent='完成：'+rows.length+' 款、'+qty+' 張剩餘卡，共 '+pages.length+' 張 PNG。'+(failures.length?' 有 '+failures.length+' 款圖片無法讀取，請核對下列清單後再下載。':'');
+  if(failures.length){const notice=element30('p','未讀取卡圖：'+failures.map(r=>[r.code,r.name].filter(Boolean).join(' ')).join('、')+'。可關閉後重新產圖；若仍失敗，請確認卡圖網址是否支援跨網站圖片匯出。',d);notice.style.color='#b45309';notice.setAttribute('role','alert');}
+  element30('p','手機可長按預覽圖儲存；下載後可直接貼到 DC。',d);
+ }catch(e){if(d?.open){element30('p','產圖未完成：'+e.message,d).setAttribute('role','alert');}else if(!d)alert(e.message);}
+ finally{posterBusyUI18=false;}
+}
+
+// UI19 presentation: grouped items have one quantity (sets), and component pictures remain visible.
+function bundlePhysicalUI19(c){return c?.bundleUI19?.members?.reduce((n,m)=>n+Number(m.qty||0),0)||1;}
+function bundleUnitUI19(c){return c?.bundleUI19?'組':'張';}
+function bundleTitleUI19(c){return c?.bundleUI19?'【不可拆售】'+c.bundleUI19.title:String(c?.name||'');}
+function bundleSourcesUI19(c,p){
+ if(!c?.bundleUI19)return [];
+ const pool=p||getActivePool(),sources=new Map((pool?.cards||[]).map(x=>[String(x.id),x]));
+ return c.bundleUI19.members.map((m,i)=>({...m,image:sources.get(String(m.cardId))?.image||((i===0&&c.image)||'')}));
+}
+function bundlePictureHTMLUI19(c,p){
+ const members=bundleSourcesUI19(c,p);
+ return '<div class="bundle-pictures-ui19" style="display:grid;grid-template-columns:repeat('+Math.min(3,Math.max(2,members.length))+',minmax(0,1fr));gap:5px;margin:6px 0">'+members.map(m=>'<div style="text-align:center;min-width:0"><img src="'+escapeHtml(m.image||DEFAULT_POSTER_SVG)+'" alt="'+escapeHtml(m.name)+'" onclick="openImageZoom(this.src)" loading="lazy" style="width:100%;height:115px;object-fit:contain;border-radius:7px;cursor:zoom-in"><div style="font-size:.72rem;overflow-wrap:anywhere">'+escapeHtml(m.name)+' ×'+Number(m.qty)+'</div></div>').join('')+'</div>';
+}
+function bundlePictureDOMUI19(parent,c,p){
+ const box=element30('div',null,parent);box.className='bundle-pictures-ui19';box.innerHTML=bundlePictureHTMLUI19(c,p);
+ return box;
+}
+function bundleDetailsUI19(c,p){
+ if(!c?.bundleUI19)return;
+ const d=dialog30(bundleTitleUI19(c));bundlePictureDOMUI19(d,c,p);element30('p','每組 '+bundlePhysicalUI19(c)+' 張｜整組 $'+c.price+'｜'+(Number(c.bindReq||0)?'每組需綁 '+c.bindReq+' 張':'免綁'),d);
+ element30('p','組合只能整組購買、排單、加購或取消，不可拆售。',d);
+}
+function bundleMemberUI19(p,id){return (p?.cards||[]).some(c=>(c.bundleUI19?.members||[]).some(m=>String(m.cardId)===String(id)));}
+function bundleFamilyUI19(p,c){const root=String(c.remainingRootUI18||c.id);return (p.cards||[]).filter(x=>x.bundleUI19&&(String(x.id)===root||String(x.remainingRootUI18||'')===root));}
+function bundleHasOrderUI19(p,c){const ids=new Set(bundleFamilyUI19(p,c).map(x=>String(x.id)));return poolOrders30(p).some(o=>[...(o.items||[]),...(o.wonItems||[]),...(o.extraCards25||[])].some(i=>ids.has(String(i.cardId))&&Number(i.qty)>0));}
+function bundleAdminAllowedUI19(){return sessionRole==='admin'&&!appState.helper48&&!appState.master48;}
+function bundleBusyUI19(){return pricePending43()||deleteBatch.length||poolCardDeleteBusy||cloudWritePendingCount||refreshPending39;}
+function openBundleAdminUI19(){
+ if(!bundleAdminAllowedUI19())return alert('僅老闆本人可建立組合');
+ if(bundleBusyUI19())return alert('請先完成其他卡片、改價或訂單同步');
+ const p=getActivePool(),stage=p?stage30(p):0;if(!p||p.failed||p.dealStatus==='failed'||![1,3,4,5,6,7].includes(stage))return alert('本盤不可建立組合');
+ const cards=(p.cards||[]).filter(c=>!c.bundleUI19&&remaining30(p,c)>0),token=sessionToken,round=Number(p.round30||0),selected=new Map();
+ const d=dialog30('建立自訂組合販售');d.style.width='min(760px,95vw)';
+ element30('p','挑選未被喊單／未售出的單卡，指定每組張數及總價。所選庫存會轉入獨立組合，客人不能單買其中任何一張。',d);
+ if(cards.length<2){element30('p','目前至少需要 2 款有剩餘庫存的單卡才能建立組合。',d);return;}
+ const head=element30('div',null,d);head.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px';
+ function field(label,placeholder,type,value,min,max){const box=element30('label',label,head),i=element30('input',null,box);i.type=type;i.placeholder=placeholder;i.value=value;i.style.cssText='display:block;width:100%;padding:8px;margin-top:5px';if(type==='number'){i.min=min;i.max=max;i.step='1';}return i;}
+ const name=field('組合名稱','例如：生日雙人組','text','');name.maxLength=80;
+ const price=field('整組總價（NT$）','自訂優惠價','number','',0,10000000);
+ const stock=field('可販售組數','組數','number','1',1,1000000);
+ const bind=field('每組需綁張數（0＝免綁）','需綁張數','number','0',0,1000000);
+ element30('h4','已選卡片',d);const chosen=element30('div',null,d),summary=element30('p',null,d);
+ const search=element30('input',null,d);search.placeholder='搜尋卡片名稱／編號';search.style.cssText='width:100%;padding:8px';
+ const list=element30('div',null,d);list.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:8px';
+ const paging=element30('div',null,d);paging.style.cssText='display:flex;gap:8px;align-items:center;margin:10px 0';
+ let page=0;const pageSize=30;
+ function updateSummary(){const q=Array.from(selected.values()).reduce((n,x)=>n+x.qty,0),raw=Array.from(selected.values()).reduce((n,x)=>n+x.qty*Number(x.c.price||0),0),max=selected.size?Math.min(...Array.from(selected.values(),x=>Math.floor(x.left/x.qty))):0;summary.textContent='已選 '+selected.size+' 款、每組 '+q+' 張｜單卡原價合計 $'+raw+'｜最多可組 '+max+' 組';}
+ function drawSelected(){chosen.replaceChildren();
+  if(!selected.size)element30('p','尚未選擇單卡',chosen);
+  for(const [id,x] of selected){const row=element30('div',null,chosen);row.style.cssText='display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:6px;border-bottom:1px solid #eee';
+   element30('span',x.c.name+'｜剩 '+x.left+' 張｜每組',row);
+   const n=number30(row,x.qty,1,Math.min(x.left,999));x.input=n;n.oninput=()=>{const v=Number(n.value);if(Number.isSafeInteger(v)&&v>=1&&v<=Math.min(x.left,999)){x.qty=v;updateSummary();}};
+   button30(row,'移除',()=>{selected.delete(id);drawSelected();drawList();});
+  }
+  updateSummary();
+ }
+ function drawList(){list.replaceChildren();paging.replaceChildren();const q=search.value.trim().toLowerCase(),filtered=cards.filter(c=>!q||String(c.name+' '+(c.code||'')).toLowerCase().includes(q));
+  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.max(0,Math.min(page,pages-1));
+  for(const c of filtered.slice(page*pageSize,(page+1)*pageSize)){const id=String(c.id),left=remaining30(p,c),tile=tile30(list,c,'$'+c.price+'｜剩 '+left+' 張');
+   button30(tile,selected.has(id)?'已加入':'＋ 加入組合',()=>{if(selected.size>=30)return alert('每組最多 30 款卡片');selected.set(id,{c,left,qty:1});drawSelected();drawList();},selected.has(id),'btn btn-purple btn-sm');}
+  button30(paging,'上一頁',()=>{page--;drawList();},page===0);
+  element30('span',(page+1)+'／'+pages+' 頁｜'+filtered.length+' 款',paging);
+  button30(paging,'下一頁',()=>{page++;drawList();},page>=pages-1);
+ }
+ search.oninput=()=>{page=0;drawList();};drawSelected();drawList();
+ button30(d,'建立不可拆售組合',async()=>{
+  if(token!==sessionToken||String(getActivePool()?.id)!==String(p.id))return alert('盤別或登入已變更，請重新開啟');
+  if(bundleBusyUI19())return alert('請先完成其他同步');
+  const title=name.value.trim(),v=Number(price.value),n=Number(stock.value),req=Number(bind.value),xs=Array.from(selected.values(),x=>({...x,qty:Number(x.input?.value??x.qty)}));
+  if(!title||!price.value.trim()||!stock.value.trim()||!bind.value.trim()||!Number.isSafeInteger(v)||v<0||v>10000000||!Number.isSafeInteger(n)||n<1||n>1000000||!Number.isSafeInteger(req)||req<0||req>1000000||xs.length<2||xs.some(x=>!Number.isSafeInteger(x.qty)||x.qty<1||x.qty>999||x.qty*n>x.left))return alert('請至少選 2 款卡，確認名稱、總價、庫存和綁卡張數');
+  if(!confirm(title+'｜'+n+' 組｜$'+v+'／組\n每組：'+xs.map(x=>x.c.name+' ×'+x.qty).join('、')+'\n'+(req?'每組需綁 '+req+' 張':'免綁')+'\n選定庫存將轉入組合，不再拆售，確定建立嗎？'))return;
+  const body={action:'bundleUI19',op:'create',poolId:p.id,expectedStage:stage,expectedRound:round,name:title,price:v,bindReq:req,stock:n,members:xs.map(x=>({cardId:x.c.id,qty:x.qty,expectedLeft:x.left,expectedStock:Number(x.c.stock??1)}))};
+  if(await postToCloud(body)){d.close();adminTab30='BUNDLES19';renderAll();}
+ },false,'btn btn-purple');
+}
+async function dissolveBundleUI19(id){
+ if(!bundleAdminAllowedUI19()||bundleBusyUI19())return alert('請先完成同步，僅老闆可解除未售組合');
+ const p=getActivePool(),c=p?.cards?.find(x=>String(x.id)===String(id));if(!c?.bundleUI19)return alert('找不到組合');
+ if(bundleHasOrderUI19(p,c))return alert('已有有效喊單／得標／加購，不能解除組合');
+ const family=bundleFamilyUI19(p,c),stock=family.reduce((n,x)=>n+Number(x.stock??1),0);
+ if(!confirm('確定解除 '+c.bundleUI19.title+'？'+stock+' 組成員庫存會還原為單卡。'))return;
+ if(await postToCloud({action:'bundleUI19',op:'dissolve',poolId:p.id,cardId:c.id,expectedStage:stage30(p),expectedRound:Number(p.round30||0),expectedStock:stock}))renderAll();
+}
+
 </script>
 </body>
 </html>
