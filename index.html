@@ -8,7 +8,7 @@
 <meta content="no-cache" http-equiv="Pragma"/>
 <meta content="0" http-equiv="Expires"/>
 <meta content="3.0.52" name="application-version"/>
-<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI20</title>
+<title>🌷 呷嘎的秘密偶像公主排拆系統 v3.0.52 UI21</title>
 <style>
 #adminTab-orders .table-wrap:has(#adminOrdersTbody){overflow:visible;max-width:100%;}
 #adminOrdersTbody tr{vertical-align:top;}
@@ -625,6 +625,17 @@
 #adminView select {max-width:100%;min-height:42px}
 @media(max-width:600px){.btn,.btn-sm,.tab-btn{font-size:.95rem;padding:10px 12px}.admin-subtabs .tab-btn{flex-basis:calc(50% - 8px)}}
 </style>
+<style id="poolPickerUI21Styles">
+#addPoolCardUI21{font-weight:800;min-height:48px;padding:10px 19px}
+#baseCardPicker307[open]{display:flex;flex-direction:column;overflow:auto;max-height:85vh;max-height:85dvh}
+#baseCardPicker307>h3,#baseCardPicker307>input,#baseCardPicker307>p,#baseCardPicker307>.pool-picker-footer-ui21{flex-shrink:0}
+#baseCardPicker307>p{margin:6px 0 10px;font-weight:700}
+#baseCardPicker307 .pool-picker-list-ui21{max-height:48vh;max-height:48dvh;min-height:0;flex:0 1 auto;overflow:auto;margin:10px 0}
+#baseCardPicker307 .pool-picker-footer-ui21{display:grid;gap:12px}
+#baseCardPicker307 .pool-picker-secondary-ui21{display:flex;flex-wrap:wrap;gap:8px}
+#baseCardPicker307 .pool-picker-secondary-ui21 .btn{flex:1 1 auto}
+#baseCardPicker307 .pool-picker-add-ui21{width:100%;min-height:60px;padding:15px 18px;font-size:1.16rem;font-weight:850;border-radius:14px;box-shadow:0 4px 12px #60378a35}
+</style>
 <style id="responsiveUI7">
 *{box-sizing:border-box}
 .special-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0 16px}
@@ -725,7 +736,7 @@
 </button>
 <div id="topbarMenuUI12" class="topbar-menu-ui12">
 <div class="topbar-meta-ui12">
-<span class="sync-pill">v3.0.52 UI20</span>
+<span class="sync-pill">v3.0.52 UI21</span>
 <span class="sync-pill" id="cloudSyncBadge">☁️ 雲端就緒</span>
 </div>
 <div class="nav-actions">
@@ -842,7 +853,7 @@
 <section class="container hidden" id="adminView">
 <div class="panel">
 <div class="panel-title">
-<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI20｜整合版)</span>
+<span>👑 呷嘎的老闆專屬管理後台 (v3.0.52 UI21｜整合版)</span>
 
 </div>
 <div class="admin-menu-bar"><button type="button" class="btn btn-soft" onclick="adminHomeUI7()">返回老闆選單</button><strong id="adminModeTitleUI7">修改盤別</strong></div><div class="admin-subtabs">
@@ -892,13 +903,13 @@
 </div>
 <button type="button" class="btn btn-purple" id="hotRankButton50" onclick="hotRankDialog51()" aria-pressed="false">熱門卡計入競爭金額：是</button>
 <div style="display:flex; flex-wrap:wrap; gap:8px;">
+<button type="button" class="btn btn-purple" id="addPoolCardUI21" onclick="openAddCardToPoolModal()">➕ 本盤新增卡片</button>
 <button class="btn btn-purple" onclick="poolRuleActionsUI6()">📜 本盤規則管理</button> <button class="btn btn-purple btn-sm" onclick="gamesDialog33()">＋新增玩法／管理</button>
 
 <button class="btn btn-danger btn-sm" onclick="setPoolDealStatus('failed')">❌ 手動設為「整盤失敗/流團」</button>
 <button class="btn btn-soft btn-sm" onclick="setPoolDealStatus('open')">🔄 恢復接單中</button>
 <button class="btn btn-warning btn-sm" id="btnToggleLockPool" onclick="togglePoolLocked()">🔒 鎖定選購</button>
 
-<button class="btn btn-soft btn-sm" onclick="openAddCardToPoolModal()">➕ 本盤新增卡片</button>
 <button class="btn btn-danger btn-sm" onclick="clearPoolOrders()">🧹 清空本盤喊單</button>
 <button class="btn btn-danger btn-sm" onclick="deleteCurrentPool()">🗑️ 刪除此盤</button>
 </div>
@@ -2752,22 +2763,32 @@ function openAddCardToPoolModal() {
   d.style.cssText='width: min(560px, 92vw); max-height:85vh; border:1px solid #d8b4fe; border-radius:16px; padding:18px; color:#452070; background:white;';
   const h=document.createElement('h3'); h.textContent='從基準盤選擇卡片'; d.append(h);
   const search=document.createElement('input'); search.placeholder='搜尋卡名、編號或彈數'; search.style.width='100%'; d.append(search);
-  const list=document.createElement('div'); list.style.cssText='max-height:48vh;overflow:auto;margin:10px 0'; d.append(list);
+  const list=document.createElement('div'); list.className='pool-picker-list-ui21'; d.append(list);
   const entries=[];
   const count=document.createElement('p'); d.append(count);
   const current=()=>draftPool44(appState.pools.find(p=>p.id===poolId));
+  // 新增卡片排序：先依基準盤彈數順序，再以編號自然數字排序（1、2、10，而非 1、10、2）。
+  const seriesOrder307=new Map((appState.baseSeries||[]).map((x,i)=>[String(x.id),i]));
+  const codeCollator307=new Intl.Collator('zh-Hant',{numeric:true,sensitivity:'base'});
+  const sortPoolCardsByBase307=cards=>cards.map((c,i)=>({c,i})).sort((a,b)=>{
+    const ai=seriesOrder307.has(String(a.c.seriesId))?seriesOrder307.get(String(a.c.seriesId)):999999;
+    const bi=seriesOrder307.has(String(b.c.seriesId))?seriesOrder307.get(String(b.c.seriesId)):999999;
+    return ai-bi || codeCollator307.compare(String(a.c.code||''),String(b.c.code||'')) || a.i-b.i;
+  }).map(x=>x.c);
   const exists=(p,s,c)=> (p.cards||[]).some(x=>String(x.seriesId)===String(s.id)&& (c.code ? x.code===c.code : x.name===c.name));
   const update=()=>{count.textContent='已選擇 '+entries.filter(e=>e.cb.checked&&!e.cb.disabled).length+' 張';};
   for(const s of appState.baseSeries||[]){
     const group=document.createElement('section'); const title=document.createElement('h4');title.textContent=s.name;group.append(title);
-    for(const c of s.cards||[]){const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee';const cb=document.createElement('input');cb.type='checkbox';cb.disabled=exists(current(),s,c);cb.addEventListener('change',update);const text=document.createElement('span');text.textContent=[c.code,c.name,'$'+(c.price??100),cb.disabled?'（已加入）':''].filter(Boolean).join(' · ');row.append(cb,text);group.append(row);entries.push({s,c,cb,row,group,key:(s.name+' '+c.code+' '+c.name).toLowerCase()});}list.append(group);
+    const orderedBaseCards=(s.cards||[]).map((c,i)=>({c,i})).sort((a,b)=>codeCollator307.compare(String(a.c.code||''),String(b.c.code||''))||a.i-b.i).map(x=>x.c);
+    for(const c of orderedBaseCards){const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee';const cb=document.createElement('input');cb.type='checkbox';cb.disabled=exists(current(),s,c);cb.addEventListener('change',update);const text=document.createElement('span');text.textContent=[c.code,c.name,'$'+(c.price??100),cb.disabled?'（已加入）':''].filter(Boolean).join(' · ');row.append(cb,text);group.append(row);entries.push({s,c,cb,row,group,key:(s.name+' '+c.code+' '+c.name).toLowerCase()});}list.append(group);
   }
   search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();for(const e of entries){e.row.hidden=!e.key.includes(q);e.row.style.display=e.row.hidden?'none':'flex';}for(const g of list.children)g.hidden=!entries.some(e=>e.group===g&&!e.row.hidden);});
-  const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-soft';b.textContent=label;b.onclick=fn;d.append(b);return b;};
-  button('勾選搜尋結果',()=>{for(const e of entries)if(!e.row.hidden&&!e.cb.disabled)e.cb.checked=true;update();});
+  const footer=document.createElement('div');footer.className='pool-picker-footer-ui21';d.append(footer);
+  const secondary=document.createElement('div');secondary.className='pool-picker-secondary-ui21';footer.append(secondary);
+  const button=(label,fn,parent=secondary,cls='btn btn-soft')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;parent.append(b);return b;};
   button('清除選取',()=>{for(const e of entries)e.cb.checked=false;update();});
-  const add=button('暫存加入本盤',()=>{const p=current();if(!p||stage30(p)>=3||getActivePool()?.id!==poolId)return alert('盤別已變更');const selected=entries.filter(e=>e.cb.checked&&!e.cb.disabled);if(!selected.length)return alert('請先選擇卡片');const added=[];for(const e of selected){if(exists(p,e.s,e.c))continue;added.push({...copy44(e.c),id:'pcard-'+Date.now()+'-'+Math.random().toString(36).slice(2,10),seriesId:e.s.id,seriesName:e.s.name,price:Number(e.c.price??100),stock:Number(e.c.stock??1),bindReq:Number(e.c.bindReq??0)});}if(added.length&&editCards44(getActivePool(),d=>d.cards.push(...added))){d.close();renderAdminPoolCards();}});
   button('手動新增卡片',()=>{d.close();manualAddCardToPool307();});button('取消',()=>d.close());
+  const add=button('暫存加入本盤',()=>{const p=current();if(!p||stage30(p)>=3||getActivePool()?.id!==poolId)return alert('盤別已變更');const selected=entries.filter(e=>e.cb.checked&&!e.cb.disabled);if(!selected.length)return alert('請先選擇卡片');const added=[];for(const e of selected){if(exists(p,e.s,e.c))continue;added.push({...copy44(e.c),id:'pcard-'+Date.now()+'-'+Math.random().toString(36).slice(2,10),seriesId:e.s.id,seriesName:e.s.name,price:Number(e.c.price??100),stock:Number(e.c.stock??1),bindReq:Number(e.c.bindReq??0)});}if(added.length&&editCards44(getActivePool(),d=>{d.cards.push(...added);d.cards=sortPoolCardsByBase307(d.cards);})){d.close();renderAdminPoolCards();}},footer,'btn btn-purple pool-picker-add-ui21');
   d.addEventListener('close',()=>d.remove());document.body.append(d);update();d.showModal();
 }
 function manualAddCardToPool307(){const p=getActivePool();if(!p||stage30(p)>=3)return alert('結算後不可新增');const s=prompt('所屬彈數','1彈');if(!s?.trim())return;const name=prompt('卡片名稱');if(!name?.trim())return;const v=prompt('單價','100');if(v===null||!v.trim()||!Number.isSafeInteger(Number(v))||Number(v)<0)return alert('價格格式錯誤');const b=prompt('需綁張數','0');if(b===null||!b.trim()||!Number.isSafeInteger(Number(b))||Number(b)<0)return alert('張數格式錯誤');const setId=prompt('整組編號（選填）','');if(setId===null)return;if(editCards44(p,d=>d.cards.push({id:'pcard-'+Date.now()+'-'+Math.random().toString(36).slice(2,10),seriesId:s.trim(),seriesName:s.trim(),code:'NEW-'+Math.floor(Math.random()*900+100),name:name.trim(),setId:setId.trim(),price:Number(v),stock:1,bindReq:Number(b),isHot:false,isBind:Number(b)>0})))renderAdminPoolCards();}
@@ -3772,7 +3793,7 @@ function gateTile46(p,t,d,fn){const b=element30('button',null,p);b.className='ms
 function home46Legacy(){const x=gate46('🌷 秘密偶像公主排拆平台','請選擇您要進入的區域');gateTile46(x,'🛍️ 客人區','選擇老闆、填寫基本資料、選盤、喊單及查單',()=>sellerGate46('customer'));gateTile46(x,'👑 老闆區','選擇老闆、輸入密碼、進入專屬後台',()=>sellerGate46('admin'));}
 function sellerGate46Legacy(a){const x=gate46('選擇老闆',a==='customer'?'請選擇欲購買的賣場':'請選擇您要管理的賣場',home46);for(const s of SELLERS46)gateTile46(x,s.logo+' '+s.name,'進入'+(a==='customer'?'賣場':'後台'),()=>location.href=pageUrl46(s.id,a));}
 function poolGate46(){if(!ready){alert('尚未完成雲端同步，請按立即同步後再試');return;}const x=gate46('🎀 '+seller46.name+'｜選擇盤別',appState.pools.some(p=>p.id!=='empty48'&&!p.draft48)?'請選擇欲查看的盤別':'目前尚無公開盤別',()=>{document.body.classList.remove('ms46-gate');});gateTile46(x,'🔎 查詢我的訂單','僅顯示 '+seller46.name+' 的各盤訂單',()=>{lookupReturn51=true;document.body.classList.remove('ms46-gate');openLookupModal();});for(const p of appState.pools.filter(p=>p.id!=='empty48'&&!p.draft48))gradientTileUI10(gateTile46(x,p.name,p.failed?'已流團':p.settled?'已成單':p.locked?'已鎖定／查看':'查看盤別與卡片',()=>{document.body.classList.remove('ms46-gate','ms46-profile');changeActivePool(p.id);window.scrollTo(0,0);}),p.gradientUI10||sellerGradientUI10());}
-function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI20';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI20｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const info=element30('p',null,panel);info.id='buyerSessionStatusUI20';const next=button30(panel,'下一步：選擇盤別 →',async()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!buyerSignedInUI20(phone)||pin&&pin!==sessionPin){if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('首次登入請填寫社群名稱、10 碼手機號碼及 4 位 PIN');try{await authenticate('register',phone,pin);}catch(e){return alert(pinFailureUI7(e)?buyerAuthMessageUI7(e):e.message);}}rememberProfile46();document.getElementById('buyerPin').value='';poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();restoreBuyerSessionUI20();showBuyerSessionUI20();}}
+function init46(){if(!validRoute46){home46();return;}document.title=seller46.name+'｜秘密偶像公主排拆平台 v3.0.52 UI21';document.querySelector('header .brand span').textContent='🌷 '+seller46.name+'｜秘密偶像公主排拆系統';document.querySelector('.compact-title-ui12').textContent=(seller46.logo||'🌷')+' '+seller46.name;document.querySelector('#adminView .panel-title span').textContent='👑 '+seller46.name+'｜老闆專屬管理後台 (v3.0.52 UI21｜整合版)';if(area46==='admin'){const x=gate46(seller46.logo+' '+seller46.name+'｜老闆登入','請輸入此老闆原本的後台密碼',()=>location.href=pageUrl46());const f=element30('form',null,x),i=element30('input',null,f);i.type='password';i.required=true;i.autocomplete='current-password';i.placeholder='老闆後台密碼';i.style.width='100%';const b=element30('button','登入老闆後台',f);b.type='submit';b.className='btn btn-purple';f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;try{await openAdminGate(i.value);}finally{i.value='';b.disabled=false;}};}else{document.body.classList.remove('ms46-gate');document.body.classList.add('ms46-profile');const panel=document.getElementById('buyerSocialName').closest('section');panel.id='ms46ProfilePanel';const info=element30('p',null,panel);info.id='buyerSessionStatusUI20';const next=button30(panel,'下一步：選擇盤別 →',async()=>{const name=document.getElementById('buyerSocialName').value.trim(),phone=document.getElementById('buyerPhone').value.trim(),pin=document.getElementById('buyerPin').value.trim();if(!buyerSignedInUI20(phone)||pin&&pin!==sessionPin){if(!name||!/^09\d{8}$/.test(phone)||!/^\d{4}$/.test(pin))return alert('首次登入請填寫社群名稱、10 碼手機號碼及 4 位 PIN');try{await authenticate('register',phone,pin);}catch(e){return alert(pinFailureUI7(e)?buyerAuthMessageUI7(e):e.message);}}rememberProfile46();document.getElementById('buyerPin').value='';poolGate46();},false,'btn btn-purple');next.id='ms46Next';restoreBuyerProfile();restoreDraft46();restoreBuyerSessionUI20();showBuyerSessionUI20();}}
 window.addEventListener('beforeunload',e=>{if(pricePending43()||cloudWritePendingCount||submitting||poolCardDeleteBusy||deleteBatch.length){e.preventDefault();e.returnValue='';}});
 
 // V48 management portal and original V46 integration.
